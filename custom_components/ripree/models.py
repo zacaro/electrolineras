@@ -63,6 +63,9 @@ class ChargePoint:
         return max((c.power_kw for c in self.connectors), default=0.0)
 
 
+DIRECT_PAYMENT_METHODS = frozenset({"creditCard", "debitCard", "nfc"})
+
+
 @dataclass(slots=True)
 class Station:
     """A charging station (RIPREE 'site')."""
@@ -80,7 +83,13 @@ class Station:
     hours: str = ""
     is_24h: bool = False
     site_type: str = ""
+    auth_methods: frozenset[str] = frozenset()
     points: tuple[ChargePoint, ...] = field(default_factory=tuple)
+
+    @property
+    def direct_payment(self) -> bool:
+        """Return True when a bank card or NFC can be used without an app or RFID card."""
+        return bool(self.auth_methods & DIRECT_PAYMENT_METHODS)
 
     @property
     def point_count(self) -> int:
@@ -131,6 +140,7 @@ class Station:
             "hours": self.hours,
             "is_24h": self.is_24h,
             "site_type": self.site_type,
+            "auth": sorted(self.auth_methods),
             "points": [
                 [p.id, [[c.type, c.power_kw, c.dc] for c in p.connectors]] for p in self.points
             ],
@@ -153,6 +163,7 @@ class Station:
             hours=data["hours"],
             is_24h=data["is_24h"],
             site_type=data["site_type"],
+            auth_methods=frozenset(data.get("auth", ())),
             points=tuple(
                 ChargePoint(
                     id=pid,

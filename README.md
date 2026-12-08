@@ -42,6 +42,7 @@ Añade búsquedas desde la página de la integración (**Añadir búsqueda**). C
 | Solo 24h / solo abiertas ahora | Filtros de horario |
 | Solo operativas / solo públicas | Usan el estado y el tipo de uso de Open Charge Map: «operativas» exige que OCM confirme que funciona (sin clave de OCM no habrá resultados); «públicas» descarta las que OCM marque como privadas. RIPREE no informa del tipo de acceso |
 | Solo con precio conocido | Descarta las que no tengan precio (de OCM o de tus precios por operador) |
+| Solo con pago directo | Solo estaciones que RIPREE indica que aceptan tarjeta bancaria o NFC, sin app ni tarjeta RFID. Si RIPREE no informa del método, se descarta |
 | Precio máximo | Solo se aplica cuando el precio es conocido |
 | Qué priorizar | Equilibrado, más cercana, más barata o más rápida (pesos de la puntuación) |
 | Número de sensores | Cuántos sensores de «mejor estación» crear (1–10) |

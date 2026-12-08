@@ -5,6 +5,7 @@ from datetime import datetime
 import pytest
 
 from custom_components.ripree.attributes import display_name, result_title, short_operator
+from custom_components.ripree.coordinator import _load_cache
 from custom_components.ripree.geo import distance_to_polyline, haversine_km
 from custom_components.ripree.models import ChargePoint, Connector, LiveStation, Result, Station
 from custom_components.ripree.ocm import parse_poi
@@ -208,6 +209,23 @@ def test_quality_filters(index, stations):
     # Only stations with a known price (here from the operator override)
     assert ids(only_with_price=True, operator_prices={"es*tsl": 0.5}) == {tesla.id}
     assert ids(only_with_price=True) == set()
+
+
+def test_direct_payment_filter(index, stations):
+    tesla = next(s for s in stations if s.operator_id == "ES*TSL")
+    assert tesla.auth_methods == {"apps", "nfc"} and tesla.direct_payment
+    assert not next(s for s in stations if s.operator_id == "ES*EDP").direct_payment
+
+    criteria = Criteria(radius_km=5, max_results=50, only_direct_payment=True)
+    results = search_around(index, MADRID, criteria, [], NOON_MONDAY)
+    assert [r.station.id for r in results] == [tesla.id]
+    assert results[0].station.direct_payment
+
+
+def test_cache_without_version_is_discarded(tmp_path):
+    path = tmp_path / "old.json"
+    path.write_text('{"saved_at": 1, "stations": []}', encoding="utf-8")
+    assert _load_cache(str(path)) is None
 
 
 def test_parse_poi_usage_type():

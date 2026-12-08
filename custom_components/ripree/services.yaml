@@ -57,6 +57,10 @@ find_along_route:
       default: false
       selector:
         boolean:
+    only_direct_payment:
+      default: false
+      selector:
+        boolean:
     max_price:
       selector:
         number:

@@ -47,6 +47,7 @@
           "data": {
             "name": "Nombre",
             "origin_entity": "Origen (zona, persona o rastreador)",
+            "only_direct_payment": "Solo con pago directo (tarjeta bancaria o NFC, sin app ni tarjeta RFID)",
             "only_operational": "Solo con estado operativo confirmado (requiere Open Charge Map)",
             "only_public": "Solo acceso público (excluye las privadas que indique Open Charge Map)",
             "only_with_price": "Solo con precio conocido",
@@ -64,6 +65,7 @@
         "reconfigure": {
           "title": "Editar búsqueda",
           "data": {
+            "only_direct_payment": "Solo con pago directo (tarjeta bancaria o NFC, sin app ni tarjeta RFID)",
             "only_operational": "Solo con estado operativo confirmado (requiere Open Charge Map)",
             "only_public": "Solo acceso público (excluye las privadas que indique Open Charge Map)",
             "only_with_price": "Solo con precio conocido",
@@ -134,6 +136,7 @@
         "only_operational": {"name": "Solo operativas", "description": "Solo estaciones confirmadas como operativas por Open Charge Map."},
         "only_public": {"name": "Solo públicas", "description": "Excluye las estaciones que Open Charge Map indique como privadas."},
         "only_with_price": {"name": "Solo con precio", "description": "Solo estaciones con precio conocido."},
+        "only_direct_payment": {"name": "Solo pago directo", "description": "Solo estaciones que aceptan tarjeta bancaria o NFC sin app ni tarjeta RFID."},
         "max_price": {"name": "Precio máximo", "description": "Precio máximo en €/kWh (solo se aplica si se conoce)."},
         "preference": {"name": "Preferencia", "description": "Qué priorizar al ordenar."},
         "max_results": {"name": "Resultados máximos", "description": "Número de estaciones a devolver."}

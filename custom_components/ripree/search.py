@@ -66,6 +66,7 @@ class Criteria:
     only_operational: bool = False
     only_public: bool = False
     only_with_price: bool = False
+    only_direct_payment: bool = False
     max_price: float | None = None
     preference: str = PREF_BALANCED
     max_results: int = 5
@@ -183,6 +184,8 @@ def _passes(
     if criteria.only_public and live is not None and live.private:
         return False
     if criteria.only_with_price and price is None:
+        return False
+    if criteria.only_direct_payment and not station.direct_payment:
         return False
     if criteria.max_price is not None and price is not None:
         return price <= criteria.max_price

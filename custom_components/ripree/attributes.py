@@ -28,6 +28,8 @@ def result_attributes(result: Result) -> dict[str, Any]:
         "connectors": sorted(station.connector_types),
         "points": station.point_count,
         "is_24h": station.is_24h,
+        "payment_methods": sorted(station.auth_methods),
+        "direct_payment": station.direct_payment,
         "open_now": result.open_now,
         "hours": station.hours,
         "price_eur_kwh": result.price_eur_kwh,

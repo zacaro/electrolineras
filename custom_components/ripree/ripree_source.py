@@ -117,6 +117,11 @@ def _parse_site(site: ET.Element) -> Station | None:
         hours=hours,
         is_24h=_is_24h(hours),
         site_type=_text(site, "egi:typeOfSite"),
+        auth_methods=frozenset(
+            (method.text or "").strip()
+            for method in site.iterfind(".//egi:authenticationAndIdentificationMethods", _NS)
+            if (method.text or "").strip()
+        ),
         points=points,
     )
 
@@ -155,6 +160,7 @@ def merge_colocated(stations: list[Station]) -> list[Station]:
             grid.setdefault((operator, row, col), []).append(station)
         else:
             target.points = target.points + station.points
+            target.auth_methods = target.auth_methods | station.auth_methods
             target.is_24h = target.is_24h and station.is_24h
     return merged
 

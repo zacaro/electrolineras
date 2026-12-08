@@ -37,6 +37,7 @@ from .const import (
     CONF_MIN_POWER,
     CONF_OCM_API_KEY,
     CONF_ONLY_24H,
+    CONF_ONLY_DIRECT_PAYMENT,
     CONF_ONLY_OPEN,
     CONF_ONLY_OPERATIONAL,
     CONF_ONLY_PUBLIC,
@@ -224,6 +225,7 @@ class SearchSubentryFlow(ConfigSubentryFlow):
                 vol.Required(CONF_ONLY_OPERATIONAL, default=False): BooleanSelector(),
                 vol.Required(CONF_ONLY_PUBLIC, default=False): BooleanSelector(),
                 vol.Required(CONF_ONLY_WITH_PRICE, default=False): BooleanSelector(),
+                vol.Required(CONF_ONLY_DIRECT_PAYMENT, default=False): BooleanSelector(),
                 vol.Optional(CONF_MAX_PRICE): _number(0, 2, 0.01, "€/kWh"),
                 vol.Required(CONF_PREFERENCE, default=PREF_BALANCED): SelectSelector(
                     SelectSelectorConfig(

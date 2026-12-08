@@ -47,6 +47,7 @@
           "data": {
             "name": "Name",
             "origin_entity": "Origin (zone, person or device tracker)",
+            "only_direct_payment": "Only with direct payment (bank card or NFC, no app or RFID card)",
             "only_operational": "Only confirmed operational (needs Open Charge Map)",
             "only_public": "Only public access (excludes private stations reported by Open Charge Map)",
             "only_with_price": "Only stations with a known price",
@@ -64,6 +65,7 @@
         "reconfigure": {
           "title": "Edit search",
           "data": {
+            "only_direct_payment": "Only with direct payment (bank card or NFC, no app or RFID card)",
             "only_operational": "Only confirmed operational (needs Open Charge Map)",
             "only_public": "Only public access (excludes private stations reported by Open Charge Map)",
             "only_with_price": "Only stations with a known price",
@@ -134,6 +136,7 @@
         "only_operational": {"name": "Only operational", "description": "Only stations confirmed operational by Open Charge Map."},
         "only_public": {"name": "Only public", "description": "Exclude stations Open Charge Map reports as private."},
         "only_with_price": {"name": "Only with price", "description": "Only stations with a known price."},
+        "only_direct_payment": {"name": "Only direct payment", "description": "Only stations accepting bank card or NFC without an app or RFID card."},
         "max_price": {"name": "Maximum price", "description": "Maximum price in €/kWh (only applied when the price is known)."},
         "preference": {"name": "Preference", "description": "What matters most when ranking."},
         "max_results": {"name": "Maximum results", "description": "Number of stations to return."}

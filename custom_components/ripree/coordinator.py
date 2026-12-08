@@ -20,12 +20,14 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CACHE_FILE,
+    CACHE_VERSION,
     CONF_CONNECTORS,
     CONF_MAX_PRICE,
     CONF_MAX_RESULTS,
     CONF_MIN_POINTS,
     CONF_MIN_POWER,
     CONF_ONLY_24H,
+    CONF_ONLY_DIRECT_PAYMENT,
     CONF_ONLY_OPEN,
     CONF_ONLY_OPERATIONAL,
     CONF_ONLY_PUBLIC,
@@ -58,6 +60,8 @@ def _load_cache(path: str) -> tuple[StationIndex, float] | None:
     try:
         with open(path, encoding="utf-8") as file:
             payload = json.load(file)
+        if payload.get("version") != CACHE_VERSION:
+            return None
         return StationIndex(deserialize(payload["stations"])), payload["saved_at"]
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -70,7 +74,10 @@ def _parse_and_cache(xml_path: str, cache_path: str) -> StationIndex:
         raise ValueError("The RIPREE feed contained no stations")
     tmp = f"{cache_path}.tmp"
     with open(tmp, "w", encoding="utf-8") as file:
-        json.dump({"saved_at": time.time(), "stations": serialize(stations)}, file)
+        json.dump(
+            {"version": CACHE_VERSION, "saved_at": time.time(), "stations": serialize(stations)},
+            file,
+        )
     os.replace(tmp, cache_path)
     return StationIndex(stations)
 
@@ -144,6 +151,7 @@ def criteria_from_options(options: dict, operator_prices: dict[str, float]) -> C
         only_operational=bool(options.get(CONF_ONLY_OPERATIONAL, False)),
         only_public=bool(options.get(CONF_ONLY_PUBLIC, False)),
         only_with_price=bool(options.get(CONF_ONLY_WITH_PRICE, False)),
+        only_direct_payment=bool(options.get(CONF_ONLY_DIRECT_PAYMENT, False)),
         max_price=options.get(CONF_MAX_PRICE),
         preference=options.get(CONF_PREFERENCE, PREF_BALANCED),
         max_results=int(options.get(CONF_MAX_RESULTS, DEFAULT_MAX_RESULTS)),

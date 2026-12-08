@@ -18,6 +18,7 @@ CONF_ONLY_OPEN = "only_open_now"
 CONF_ONLY_OPERATIONAL = "only_operational"
 CONF_ONLY_PUBLIC = "only_public"
 CONF_ONLY_WITH_PRICE = "only_with_price"
+CONF_ONLY_DIRECT_PAYMENT = "only_direct_payment"
 CONF_MAX_PRICE = "max_price"
 CONF_PREFERENCE = "preference"
 CONF_MAX_RESULTS = "max_results"
@@ -32,6 +33,7 @@ LIVE_REFRESH = timedelta(minutes=15)
 MIN_MOVE_KM = 0.3
 
 CACHE_FILE = "ripree_stations.json"
+CACHE_VERSION = 2  # bump when the cached station format changes; older caches are re-downloaded
 
 ATTRIBUTION = (
     "Registry: RIPREE, Ministerio para la Transición Ecológica y el Reto Demográfico "

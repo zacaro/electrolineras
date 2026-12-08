@@ -47,6 +47,7 @@
           "data": {
             "name": "Nome",
             "origin_entity": "Origem (zona, pessoa ou localizador)",
+            "only_direct_payment": "Só com pagamento direto (cartão bancário ou NFC, sem app nem cartão RFID)",
             "only_operational": "Só com estado operacional confirmado (requer Open Charge Map)",
             "only_public": "Só acesso público (exclui os privados indicados pelo Open Charge Map)",
             "only_with_price": "Só com preço conhecido",
@@ -64,6 +65,7 @@
         "reconfigure": {
           "title": "Editar pesquisa",
           "data": {
+            "only_direct_payment": "Só com pagamento direto (cartão bancário ou NFC, sem app nem cartão RFID)",
             "only_operational": "Só com estado operacional confirmado (requer Open Charge Map)",
             "only_public": "Só acesso público (exclui os privados indicados pelo Open Charge Map)",
             "only_with_price": "Só com preço conhecido",
@@ -134,6 +136,7 @@
         "only_operational": {"name": "Só operacionais", "description": "Só postos confirmados como operacionais pelo Open Charge Map."},
         "only_public": {"name": "Só públicos", "description": "Exclui os postos que o Open Charge Map indique como privados."},
         "only_with_price": {"name": "Só com preço", "description": "Só postos com preço conhecido."},
+        "only_direct_payment": {"name": "Só pagamento direto", "description": "Só postos que aceitam cartão bancário ou NFC sem app nem cartão RFID."},
         "max_price": {"name": "Preço máximo", "description": "Preço máximo em €/kWh (só se aplica quando é conhecido)."},
         "preference": {"name": "Preferência", "description": "O que priorizar na ordenação."},
         "max_results": {"name": "Resultados máximos", "description": "Número de postos a devolver."}
