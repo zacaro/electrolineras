@@ -7,6 +7,8 @@ from typing import Any
 
 from .models import Result, Station
 
+MAPS_URL = "https://www.google.com/maps/search/?api=1&query={lat},{lon}"
+
 
 def result_attributes(result: Result) -> dict[str, Any]:
     """Return a flat, JSON-friendly description of a result."""
@@ -31,6 +33,7 @@ def result_attributes(result: Result) -> dict[str, Any]:
         "price_eur_kwh": result.price_eur_kwh,
         "price_source": result.price_source,
         "ripree_id": station.id,
+        "maps_url": MAPS_URL.format(lat=station.latitude, lon=station.longitude),
     }
     if result.detour_km is not None:
         attrs["detour_km"] = result.detour_km

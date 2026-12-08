@@ -32,7 +32,7 @@ from .search import PREFERENCES, Criteria, search_along_route
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = ["sensor"]
+PLATFORMS = ["sensor", "geo_location"]
 SERVICE_FIND_ALONG_ROUTE = "find_along_route"
 MAX_ROUTE_LIVE_SAMPLES = 8
 MAX_ROUTE_LIVE_RADIUS_KM = 25.0

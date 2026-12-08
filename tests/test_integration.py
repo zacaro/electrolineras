@@ -2,6 +2,7 @@
 
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -62,7 +63,7 @@ async def test_setup_creates_navigable_sensors(hass: HomeAssistant, registry) ->
     assert best.attributes["operator"].startswith("Tesla")
     assert best.attributes["price_eur_kwh"] == 0.52
     assert best.state == "0.52"
-    assert best.attributes["friendly_name"].endswith("0.52 €/kWh")
+    assert best.attributes["friendly_name"] == "Tesla · 250 kW · 0.52 €/kWh"
     assert best.attributes["unit_of_measurement"] == "€/kWh"
 
     # All remaining stations have an unknown price: state is unknown but they are listed.
@@ -75,6 +76,40 @@ async def test_setup_creates_navigable_sensors(hass: HomeAssistant, registry) ->
     assert len(summary.attributes["stations"]) == 3
     assert "latitude" not in summary.attributes
     assert hass.states.get("sensor.ripree_registry_stations_in_registry").state == "11"
+
+
+async def test_map_markers_and_links(hass: HomeAssistant, registry, stations) -> None:
+    tesla = next(s for s in stations if s.operator_id == "ES*TSL")
+    live = [
+        LiveStation(
+            "9",
+            "t",
+            "Tesla",
+            tesla.latitude,
+            tesla.longitude,
+            operational=True,
+            url="https://map.openchargemap.io/?id=9",
+        )
+    ]
+    entry = _entry("key")
+    with patch.object(OpenChargeMapClient, "async_get_around", AsyncMock(return_value=live)):
+        await _setup(hass, entry)
+
+    marker = hass.states.get("geo_location.home_1")
+    assert marker is not None
+    assert marker.attributes["source"] == "ripree"
+    assert marker.attributes["latitude"] == pytest.approx(tesla.latitude, abs=1e-5)
+    assert marker.attributes["longitude"] == pytest.approx(tesla.longitude, abs=1e-5)
+    assert float(marker.state) == pytest.approx(0.9, abs=0.3)  # km from the search origin
+    assert marker.attributes["friendly_name"].startswith("Tesla · 250 kW")
+    assert marker.attributes["ocm_url"] == "https://map.openchargemap.io/?id=9"
+    assert marker.attributes["maps_url"].startswith("https://www.google.com/maps/search/")
+
+    # Stations not matched in OCM still get a maps link but no OCM link.
+    sensor = hass.states.get("sensor.home_2")
+    assert "maps_url" in sensor.attributes
+    assert "ocm_url" not in sensor.attributes
+    assert hass.states.get("geo_location.home_3") is not None
 
 
 async def test_unavailable_origin_keeps_setup(hass: HomeAssistant, registry) -> None:

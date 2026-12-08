@@ -63,7 +63,8 @@ class BestStationSensor(CoordinatorEntity[SearchCoordinator], SensorEntity):
         self._rank = rank
         self._default_name = f"{subentry.title} #{rank}"
         self._attr_unique_id = f"{subentry.subentry_id}_best_{rank}"
-        self._attr_device_info = _search_device(subentry)
+        # No device: HA would prefix the friendly name with the device name, wasting
+        # precious characters in car UIs.
 
     @property
     def _result(self):

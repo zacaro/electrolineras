@@ -56,7 +56,28 @@ Por cada búsqueda:
   `open_now`, `price_source` y `score`. El nombre visible es la estación (`Estación · 150 kW · 0,45 €/kWh`)
   y el `entity_id` se mantiene estable.
 - `sensor.<nombre>_matching_stations`: número y lista de resultados (sin coordenadas).
+- `geo_location.<nombre>_1 … _N`: un marcador por estación (estado = distancia en km), para el **mapa nativo** de HA.
 - Diagnóstico: número de estaciones en el registro.
+
+Los sensores y marcadores de mejor estación no cuelgan de ningún dispositivo a propósito: HA antepone el nombre del
+dispositivo al nombre de la entidad y en el coche se perdería espacio.
+
+### Enlaces y mapa
+
+Cada estación incluye en sus atributos `maps_url` (Google Maps) y, si coincide con un punto de Open Charge Map,
+`ocm_url`. HA no muestra los atributos como enlaces, pero puedes usarlos en una tarjeta Markdown:
+
+```yaml
+type: markdown
+content: >
+  {% for s in state_attr('sensor.casa_matching_stations', 'stations') %}
+  - [{{ s.operator }} · {{ s.max_power_kw }} kW]({{ s.maps_url }})
+    {%- if s.ocm_url %} ([OCM]({{ s.ocm_url }})){% endif %}
+  {% endfor %}
+```
+
+Los marcadores `geo_location` salen solos en el panel **Mapa** de HA. Para una tarjeta de mapa propia usa
+`geo_location_sources: [ripree]` o lista directamente los sensores (tienen `latitude`/`longitude`).
 
 ### Android Auto
 
