@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "RIPREE EV charging",
+        "description": "The RIPREE registry (MITERD) needs no credentials. An optional free Open Charge Map API key adds status and tariff data. Operator prices (one `operator = €/kWh` per line, e.g. `Iberdrola = 0.45`) override any other price.",
+        "data": {
+          "ocm_api_key": "Open Charge Map API key (optional)",
+          "operator_prices": "Operator prices (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Open Charge Map rejected the API key",
+      "cannot_connect": "Could not reach Open Charge Map"
+    },
+    "abort": {
+      "already_configured": "RIPREE is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "RIPREE options",
+        "description": "Operator prices: one `operator = €/kWh` per line, e.g. `Iberdrola = 0.45`. They override any other price.",
+        "data": {
+          "ocm_api_key": "Open Charge Map API key (optional)",
+          "operator_prices": "Operator prices (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Open Charge Map rejected the API key",
+      "cannot_connect": "Could not reach Open Charge Map"
+    }
+  },
+  "config_subentries": {
+    "search": {
+      "initiate_flow": {
+        "user": "Add search"
+      },
+      "entry_type": "Search",
+      "step": {
+        "user": {
+          "title": "New search",
+          "description": "Ranks the best charging stations around a tracked entity. The top results become sensors with coordinates, so they can be navigated to from Android Auto.",
+          "data": {
+            "name": "Name",
+            "origin_entity": "Origin (zone, person or device tracker)",
+            "radius_km": "Radius (km)",
+            "min_power_kw": "Minimum power (kW)",
+            "connectors": "Connector types (empty = any)",
+            "min_points": "Minimum charge points",
+            "only_24h": "Only 24h stations",
+            "only_open_now": "Only open now",
+            "max_price": "Maximum price (€/kWh, when known)",
+            "preference": "What matters most",
+            "max_results": "Number of sensors"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit search",
+          "data": {
+            "name": "Name",
+            "origin_entity": "Origin (zone, person or device tracker)",
+            "radius_km": "Radius (km)",
+            "min_power_kw": "Minimum power (kW)",
+            "connectors": "Connector types (empty = any)",
+            "min_points": "Minimum charge points",
+            "only_24h": "Only 24h stations",
+            "only_open_now": "Only open now",
+            "max_price": "Maximum price (€/kWh, when known)",
+            "preference": "What matters most",
+            "max_results": "Number of sensors"
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Search updated"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "matches": {
+        "name": "Matching stations"
+      },
+      "registry_stations": {
+        "name": "Stations in registry"
+      }
+    }
+  },
+  "selector": {
+    "connectors": {
+      "options": {
+        "type2": "Type 2 (Mennekes)",
+        "ccs2": "CCS2 (Combo 2)",
+        "chademo": "CHAdeMO",
+        "type1": "Type 1 (J1772)",
+        "ccs1": "CCS1 (Combo 1)",
+        "schuko": "Schuko",
+        "cee": "CEE (industrial)",
+        "type3": "Type 3"
+      }
+    },
+    "preference": {
+      "options": {
+        "balanced": "Balanced",
+        "closest": "Closest",
+        "cheapest": "Cheapest",
+        "fastest": "Fastest"
+      }
+    }
+  },
+  "services": {
+    "find_along_route": {
+      "name": "Find stations along a route",
+      "description": "Returns charging stations within a maximum detour of a route (a polyline, or a straight line between origin and destination).",
+      "fields": {
+        "origin": {"name": "Origin", "description": "Entity with a location. Used with destination."},
+        "destination": {"name": "Destination", "description": "Entity with a location. Used with origin."},
+        "route": {"name": "Route", "description": "List of latitude/longitude points. Takes precedence over origin/destination."},
+        "max_detour_km": {"name": "Maximum detour", "description": "Maximum distance from the route."},
+        "min_power_kw": {"name": "Minimum power", "description": "Minimum charging power."},
+        "connectors": {"name": "Connectors", "description": "Accepted connector types (empty = any)."},
+        "min_points": {"name": "Minimum points", "description": "Minimum number of charge points."},
+        "only_24h": {"name": "Only 24h", "description": "Only stations open 24 hours."},
+        "max_price": {"name": "Maximum price", "description": "Maximum price in €/kWh (only applied when the price is known)."},
+        "preference": {"name": "Preference", "description": "What matters most when ranking."},
+        "max_results": {"name": "Maximum results", "description": "Number of stations to return."}
+      }
+    }
+  }
+}

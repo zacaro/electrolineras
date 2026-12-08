@@ -1,0 +1,170 @@
+"""Tests for parsing, pricing, matching and ranking."""
+
+from datetime import datetime
+
+from custom_components.ripree.attributes import display_name
+from custom_components.ripree.geo import distance_to_polyline, haversine_km
+from custom_components.ripree.models import ChargePoint, Connector, LiveStation, Station
+from custom_components.ripree.pricing import (
+    PRICE_SOURCE_OCM,
+    PRICE_SOURCE_USER,
+    parse_operator_prices,
+    parse_usage_cost,
+)
+from custom_components.ripree.ripree_source import deserialize, merge_colocated, serialize
+from custom_components.ripree.search import (
+    Criteria,
+    is_open_now,
+    match_live,
+    search_along_route,
+    search_around,
+)
+
+from .conftest import MADRID
+
+NOON_MONDAY = datetime(2026, 12, 7, 12, 0)
+
+
+def test_parser_reads_stations(stations):
+    assert len(stations) == 11
+    tesla = next(s for s in stations if s.operator_id == "ES*TSL")
+    assert tesla.max_power_kw == 250
+    assert tesla.point_count == 8
+    assert tesla.connector_types == {"ccs2"}
+    assert tesla.is_24h
+    assert tesla.municipality == "Madrid"
+
+
+def test_cache_roundtrip(stations):
+    assert deserialize(serialize(stations))[0] == stations[0]
+
+
+def test_merge_colocated_sites():
+    def site(sid, lat, lon, operator="ES*X"):
+        point = ChargePoint(sid, (Connector("type2", 22.0, False),))
+        return Station(sid, "n", "Op", operator, lat, lon, points=(point,), is_24h=True)
+
+    merged = merge_colocated(
+        [
+            site("a", 40.0, -3.0),
+            site("b", 40.0001, -3.0001),  # ~14 m away, same operator -> merged
+            site("c", 40.0001, -3.0001, operator="ES*Y"),  # other operator -> kept
+            site("d", 40.01, -3.0),  # ~1 km away -> kept
+        ]
+    )
+    assert [s.id for s in merged] == ["a", "c", "d"]
+    assert merged[0].point_count == 2
+
+
+def test_display_name_falls_back_to_address():
+    def station(name):
+        return Station("1", name, "ENDESA X WAY", "ES*EDX", 0, 0, address="Calle Mayor 1")
+
+    assert display_name(station("Parking Centro")) == "Parking Centro"
+    assert display_name(station("62126022680001")) == "Endesa X Way Calle Mayor 1"
+
+
+def test_parse_usage_cost():
+    assert parse_usage_cost("0,45 €/kWh") == 0.45
+    assert parse_usage_cost("€0.39/kWh, parking 2€") == 0.39
+    assert parse_usage_cost("45 cent/kWh") == 0.45
+    assert parse_usage_cost("Free") == 0.0
+    assert parse_usage_cost("Pay at the desk") is None
+    assert parse_usage_cost("99 €/kWh") is None
+
+
+def test_parse_operator_prices():
+    text = "Iberdrola = 0,45\nES*TSL=0.52 €/kWh\nbroken line\nfoo = abc"
+    assert parse_operator_prices(text) == {"iberdrola": 0.45, "es*tsl": 0.52}
+
+
+def test_open_now():
+    label = "Lunes (08:00 - 20:00) Martes (22:00 - 06:00)"
+    assert is_open_now(label, NOON_MONDAY) is True
+    assert is_open_now(label, datetime(2026, 12, 7, 21, 0)) is False
+    assert is_open_now(label, datetime(2026, 12, 8, 23, 0)) is True
+    assert is_open_now(label, datetime(2026, 12, 9, 3, 0)) is True  # Tuesday overnight
+    assert is_open_now("", NOON_MONDAY) is None
+
+
+def test_match_live_uses_distance(stations):
+    tesla = next(s for s in stations if s.operator_id == "ES*TSL")
+    near = LiveStation("1", "x", "Tesla", tesla.latitude + 0.0004, tesla.longitude)
+    far = LiveStation("2", "y", "Tesla", tesla.latitude + 0.01, tesla.longitude)
+    assert match_live(stations, [far, near])[tesla.id] is near
+    assert tesla.id not in match_live(stations, [far])
+
+
+def test_search_filters_and_ranks(index):
+    results = search_around(index, MADRID, Criteria(radius_km=5, min_power_kw=100), [], NOON_MONDAY)
+    assert [r.station.operator_id for r in results] == ["ES*TSL"]
+
+    results = search_around(
+        index, MADRID, Criteria(radius_km=5, connectors=frozenset({"chademo"})), [], NOON_MONDAY
+    )
+    assert results and all("chademo" in r.station.connector_types for r in results)
+
+    results = search_around(index, MADRID, Criteria(radius_km=5, only_24h=True), [], NOON_MONDAY)
+    assert results and all(r.station.is_24h for r in results)
+
+    results = search_around(index, MADRID, Criteria(radius_km=5, min_points=4), [], NOON_MONDAY)
+    assert results and all(r.station.point_count >= 4 for r in results)
+
+
+def test_radius_limits_results(index):
+    results = search_around(index, MADRID, Criteria(radius_km=0.5), [], NOON_MONDAY)
+    assert all(r.distance_km <= 0.5 for r in results)
+
+
+def test_cheapest_preference_prefers_cheap_known_price(index, stations):
+    edp = next(s for s in stations if s.operator_id == "ES*EDP")
+    criteria = Criteria(
+        radius_km=5,
+        preference="cheapest",
+        operator_prices={"es*edp": 0.20, "es*tsl": 0.60},
+    )
+    results = search_around(index, MADRID, criteria, [], NOON_MONDAY)
+    assert results[0].station.operator_id == "ES*EDP"
+    assert results[0].price_source == PRICE_SOURCE_USER
+    assert results[0].price_eur_kwh == 0.20
+    assert edp.id  # fixture sanity
+
+
+def test_live_price_and_outage(index, stations):
+    tesla = next(s for s in stations if s.operator_id == "ES*TSL")
+    wenea = next(s for s in stations if s.id == "2024004176")
+    live = [
+        LiveStation(
+            "1", "t", "Tesla", tesla.latitude, tesla.longitude, price_eur_kwh=0.48, operational=True
+        ),
+        LiveStation("2", "w", "Wenea", wenea.latitude, wenea.longitude, operational=False),
+    ]
+    results = search_around(index, MADRID, Criteria(radius_km=5), live, NOON_MONDAY)
+    by_id = {r.station.id: r for r in results}
+    assert by_id[tesla.id].price_source == PRICE_SOURCE_OCM
+    assert by_id[tesla.id].price_eur_kwh == 0.48
+    assert wenea.id not in by_id  # out of service stations are excluded
+
+
+def test_max_price_ignores_unknown(index):
+    criteria = Criteria(radius_km=5, max_price=0.3, operator_prices={"es*tsl": 0.6})
+    ids = {r.station.operator_id for r in search_around(index, MADRID, criteria, [], NOON_MONDAY)}
+    assert "ES*TSL" not in ids
+    assert "ES*EDP" in ids  # unknown price is not excluded
+
+
+def test_polyline_distance():
+    route = [(40.0, -3.0), (40.0, -2.0)]
+    dist, along = distance_to_polyline((40.045, -2.5), route)
+    assert abs(dist - 5.0) < 0.1
+    assert abs(along - haversine_km((40.0, -3.0), (40.0, -2.5))) < 1.0
+
+
+def test_search_along_route(index):
+    route = [(40.4168, -3.80), (40.4168, -3.60)]
+    results = search_along_route(index, route, 3.0, Criteria(max_results=20), [], NOON_MONDAY)
+    assert results
+    assert all(r.detour_km <= 3.0 for r in results)
+    assert all(isinstance(r.station, Station) for r in results)
+    far = search_along_route(index, [(37.0, -5.0), (37.1, -5.0)], 3.0, Criteria(), [], NOON_MONDAY)
+    assert far == []

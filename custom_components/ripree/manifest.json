@@ -1,0 +1,12 @@
+{
+  "domain": "ripree",
+  "name": "RIPREE EV Charging Spain",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/CHANGE_ME/ha-ripree",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/CHANGE_ME/ha-ripree/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

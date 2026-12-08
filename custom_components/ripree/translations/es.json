@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Recarga de VE RIPREE",
+        "description": "El registro RIPREE (MITERD) no necesita credenciales. Una clave gratuita de Open Charge Map es opcional y añade estado y tarifas. Los precios por operador (uno por línea, `operador = €/kWh`, p. ej. `Iberdrola = 0.45`) tienen prioridad sobre cualquier otro precio.",
+        "data": {
+          "ocm_api_key": "Clave API de Open Charge Map (opcional)",
+          "operator_prices": "Precios por operador (opcional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Open Charge Map ha rechazado la clave API",
+      "cannot_connect": "No se pudo conectar con Open Charge Map"
+    },
+    "abort": {
+      "already_configured": "RIPREE ya está configurado"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de RIPREE",
+        "description": "Precios por operador: uno por línea, `operador = €/kWh`, p. ej. `Iberdrola = 0.45`. Tienen prioridad sobre cualquier otro precio.",
+        "data": {
+          "ocm_api_key": "Clave API de Open Charge Map (opcional)",
+          "operator_prices": "Precios por operador (opcional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Open Charge Map ha rechazado la clave API",
+      "cannot_connect": "No se pudo conectar con Open Charge Map"
+    }
+  },
+  "config_subentries": {
+    "search": {
+      "initiate_flow": {
+        "user": "Añadir búsqueda"
+      },
+      "entry_type": "Búsqueda",
+      "step": {
+        "user": {
+          "title": "Nueva búsqueda",
+          "description": "Ordena las mejores electrolineras alrededor de una entidad. Los mejores resultados se convierten en sensores con coordenadas, para poder navegar a ellos desde Android Auto.",
+          "data": {
+            "name": "Nombre",
+            "origin_entity": "Origen (zona, persona o rastreador)",
+            "radius_km": "Radio (km)",
+            "min_power_kw": "Potencia mínima (kW)",
+            "connectors": "Tipos de conector (vacío = cualquiera)",
+            "min_points": "Mínimo de puntos de recarga",
+            "only_24h": "Solo estaciones 24h",
+            "only_open_now": "Solo abiertas ahora",
+            "max_price": "Precio máximo (€/kWh, si se conoce)",
+            "preference": "Qué priorizar",
+            "max_results": "Número de sensores"
+          }
+        },
+        "reconfigure": {
+          "title": "Editar búsqueda",
+          "data": {
+            "name": "Nombre",
+            "origin_entity": "Origen (zona, persona o rastreador)",
+            "radius_km": "Radio (km)",
+            "min_power_kw": "Potencia mínima (kW)",
+            "connectors": "Tipos de conector (vacío = cualquiera)",
+            "min_points": "Mínimo de puntos de recarga",
+            "only_24h": "Solo estaciones 24h",
+            "only_open_now": "Solo abiertas ahora",
+            "max_price": "Precio máximo (€/kWh, si se conoce)",
+            "preference": "Qué priorizar",
+            "max_results": "Número de sensores"
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Búsqueda actualizada"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "matches": {
+        "name": "Estaciones encontradas"
+      },
+      "registry_stations": {
+        "name": "Estaciones en el registro"
+      }
+    }
+  },
+  "selector": {
+    "connectors": {
+      "options": {
+        "type2": "Tipo 2 (Mennekes)",
+        "ccs2": "CCS2 (Combo 2)",
+        "chademo": "CHAdeMO",
+        "type1": "Tipo 1 (J1772)",
+        "ccs1": "CCS1 (Combo 1)",
+        "schuko": "Schuko",
+        "cee": "CEE (industrial)",
+        "type3": "Tipo 3"
+      }
+    },
+    "preference": {
+      "options": {
+        "balanced": "Equilibrado",
+        "closest": "Más cercana",
+        "cheapest": "Más barata",
+        "fastest": "Más rápida"
+      }
+    }
+  },
+  "services": {
+    "find_along_route": {
+      "name": "Buscar estaciones en una ruta",
+      "description": "Devuelve las electrolineras dentro de un desvío máximo de una ruta (una polilínea, o una línea recta entre origen y destino).",
+      "fields": {
+        "origin": {"name": "Origen", "description": "Entidad con ubicación. Se usa junto con destino."},
+        "destination": {"name": "Destino", "description": "Entidad con ubicación. Se usa junto con origen."},
+        "route": {"name": "Ruta", "description": "Lista de puntos latitud/longitud. Tiene prioridad sobre origen/destino."},
+        "max_detour_km": {"name": "Desvío máximo", "description": "Distancia máxima a la ruta."},
+        "min_power_kw": {"name": "Potencia mínima", "description": "Potencia de carga mínima."},
+        "connectors": {"name": "Conectores", "description": "Tipos de conector aceptados (vacío = cualquiera)."},
+        "min_points": {"name": "Puntos mínimos", "description": "Número mínimo de puntos de recarga."},
+        "only_24h": {"name": "Solo 24h", "description": "Solo estaciones abiertas 24 horas."},
+        "max_price": {"name": "Precio máximo", "description": "Precio máximo en €/kWh (solo se aplica si se conoce)."},
+        "preference": {"name": "Preferencia", "description": "Qué priorizar al ordenar."},
+        "max_results": {"name": "Resultados máximos", "description": "Número de estaciones a devolver."}
+      }
+    }
+  }
+}
