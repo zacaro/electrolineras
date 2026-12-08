@@ -52,8 +52,8 @@ Por cada pesquisa:
 
 - `sensor.<nome>_1 … _N`: os N melhores postos. Estado = preço em €/kWh (desconhecido se não houver preço).
   Os atributos incluem `latitude`/`longitude`, operador, morada, distância, `max_power_kw`, conectores, pontos,
-  `open_now`, `price_source` e `score`. O nome visível é o posto (`Posto · 150 kW · 0,45 €/kWh`) e o `entity_id`
-  mantém-se estável.
+  `open_now`, `price_source` e `score`. O nome visível é `150 kW · Iberdrola` (mais o posto, se couber): o Android
+  Auto corta os nomes a cerca de 13 caracteres e mostra o estado (o preço) por baixo. O `entity_id` mantém-se estável.
 - `sensor.<nome>_matching_stations`: número e lista de resultados (sem coordenadas).
 - `geo_location.<nome>_1 … _N`: um marcador por posto (estado = distância em km), para o **mapa nativo** do HA.
 - Diagnóstico: número de postos no registo.

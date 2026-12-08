@@ -52,8 +52,8 @@ Per search:
 
 - `sensor.<name>_1 … _N`: the N best stations. State = price in €/kWh (unknown when no price is known).
   Attributes include `latitude`/`longitude`, operator, address, distance, `max_power_kw`, connectors, points,
-  `open_now`, `price_source` and `score`. The friendly name is the station (`Station · 150 kW · 0.45 €/kWh`),
-  while the entity id stays stable.
+  `open_now`, `price_source` and `score`. The friendly name is `150 kW · Iberdrola` (plus the station if it fits):
+  Android Auto truncates names at ~13 characters and shows the state (the price) below. The entity id stays stable.
 - `sensor.<name>_matching_stations`: count and list of results (no coordinates).
 - `geo_location.<name>_1 … _N`: one marker per station (state = distance in km) for HA's **native map**.
 - Diagnostic: number of stations in the registry.

@@ -82,7 +82,7 @@ class BestStationSensor(CoordinatorEntity[SearchCoordinator], SensorEntity):
     def name(self) -> str:
         """Return the station label (shown by the car UI) or a placeholder."""
         result = self._result
-        return result_title(result, self.hass.config.language) if result else self._default_name
+        return result_title(result) if result else self._default_name
 
     @property
     def native_value(self) -> float | None:

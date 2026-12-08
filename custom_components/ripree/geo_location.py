@@ -74,7 +74,7 @@ class BestStationMarker(CoordinatorEntity[SearchCoordinator], GeolocationEvent):
     def name(self) -> str:
         """Return the station label."""
         result = self._result
-        return result_title(result, self.hass.config.language) if result else self._default_name
+        return result_title(result) if result else self._default_name
 
     @property
     def distance(self) -> float | None:

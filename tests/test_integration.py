@@ -63,7 +63,7 @@ async def test_setup_creates_navigable_sensors(hass: HomeAssistant, registry) ->
     assert best.attributes["operator"].startswith("Tesla")
     assert best.attributes["price_eur_kwh"] == 0.52
     assert best.state == "0.52"
-    assert best.attributes["friendly_name"] == "Tesla · 250 kW · 0.52 €/kWh"
+    assert best.attributes["friendly_name"] == "250 kW · Tesla"
     assert best.attributes["unit_of_measurement"] == "€/kWh"
 
     # All remaining stations have an unknown price: state is unknown but they are listed.
@@ -101,7 +101,7 @@ async def test_map_markers_and_links(hass: HomeAssistant, registry, stations) ->
     assert marker.attributes["latitude"] == pytest.approx(tesla.latitude, abs=1e-5)
     assert marker.attributes["longitude"] == pytest.approx(tesla.longitude, abs=1e-5)
     assert float(marker.state) == pytest.approx(0.9, abs=0.3)  # km from the search origin
-    assert marker.attributes["friendly_name"].startswith("Tesla · 250 kW")
+    assert marker.attributes["friendly_name"].startswith("250 kW · Tesla")
     assert marker.attributes["ocm_url"] == "https://map.openchargemap.io/?id=9"
     assert marker.attributes["maps_url"].startswith("https://www.google.com/maps/search/")
 

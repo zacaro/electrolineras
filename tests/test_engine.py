@@ -92,13 +92,13 @@ def test_result_title_format():
     point = ChargePoint("p", (Connector("ccs2", 250.0, True),))
     station = Station("1", "Vigo, Spain", "Tesla Spain SLU", "ES*TSL", 0, 0, points=(point,))
     result = Result(station, 1.0, 90.0, price_eur_kwh=0.39)
-    assert result_title(result, "es") == "Tesla · 250 kW · 0,39 €/kWh · Vigo, Spain"
-    assert result_title(result, "en") == "Tesla · 250 kW · 0.39 €/kWh · Vigo, Spain"
+    # Power and operator first (car UIs cut names at ~13 chars); price lives in the state.
+    assert result_title(result) == "250 kW · Tesla · Vigo, Spain"
     station.name = "Madrid, Spain - Plaza de los Mostenses largo"
-    assert result_title(result, "es") == "Tesla · 250 kW · 0,39 €/kWh"
-    result.price_eur_kwh = None
+    assert result_title(result) == "250 kW · Tesla"
+    station.operator = ""
     station.name = "Madrid centro"
-    assert result_title(result, "es") == "Tesla · 250 kW · Madrid centro"
+    assert result_title(result) == "250 kW · Madrid centro"
 
 
 def test_parse_usage_cost():

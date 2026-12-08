@@ -82,7 +82,6 @@ _GENERIC_WORDS = {
 _SMALL_WORDS = {"way", "de", "la", "del", "los", "las", "the", "and", "one"}
 _MAX_OPERATOR_LEN = 22
 _MAX_TITLE_LEN = 48
-_DECIMAL_COMMA_LANGUAGES = {"es", "ca", "gl", "eu", "pt", "fr", "de", "it", "nl", "pl", "ru", "tr"}
 
 
 def short_operator(operator: str) -> str:
@@ -112,25 +111,18 @@ def display_name(station: Station) -> str:
     return station.address or station.municipality or name or station.id
 
 
-def format_price(price: float, language: str = "en") -> str:
-    """Format a price in EUR/kWh with the decimal separator of the language."""
-    text = f"{price:.2f}"
-    if language.split("-")[0].lower() in _DECIMAL_COMMA_LANGUAGES:
-        text = text.replace(".", ",")
-    return f"{text} €/kWh"
+def result_title(result: Result) -> str:
+    """Return '250 kW · Tesla', plus the station name when it fits.
 
-
-def result_title(result: Result, language: str = "en") -> str:
-    """Return 'Operator · 250 kW · 0,39 €/kWh', plus the station name when it fits."""
+    Car UIs truncate names at ~13 characters but show the sensor state (the price)
+    below, so the name starts with the most useful short facts and omits the price.
+    """
     station = result.station
     operator = short_operator(station.operator)
     name = display_name(station)
-    parts = [operator or name]
     power = station.max_power_for(None)
-    if power:
-        parts.append(f"{power:g} kW")
-    if result.price_eur_kwh is not None:
-        parts.append(format_price(result.price_eur_kwh, language))
+    parts = [f"{power:g} kW"] if power else []
+    parts.append(operator or name)
     title = " · ".join(parts)
     if operator and name.lower() not in operator.lower():
         with_name = f"{title} · {name}"
