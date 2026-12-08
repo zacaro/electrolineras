@@ -1,6 +1,7 @@
 {
   "domain": "ripree",
   "name": "Electrolineras España (RIPREE)",
+  "categories": ["energy.ev_charging"],
   "codeowners": ["@zacaro"],
   "config_flow": true,
   "documentation": "https://github.com/zacaro/electrolineras",
