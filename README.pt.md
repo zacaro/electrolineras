@@ -24,9 +24,14 @@ aparecem como destinos navegáveis na aplicação Home Assistant para **Android 
 
 ## Instalação (HACS)
 
+[![Abra o seu Home Assistant e instale este repositório através do HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zacaro&repository=electrolineras&category=integration)
+
+O botão abre o seu Home Assistant (da primeira vez pede o URL da sua instância) e leva-o a este repositório no HACS. Ou manualmente:
+
 1. HACS → Integrações → ⋮ → Repositórios personalizados → adicione `https://github.com/zacaro/electrolineras` como *Integração*.
 2. Instale **Electrolineras España (RIPREE)** e reinicie o Home Assistant.
-3. Definições → Dispositivos e serviços → Adicionar integração → **Electrolineras España (RIPREE)**.
+3. Definições → Dispositivos e serviços → Adicionar integração → **Electrolineras España (RIPREE)**, ou diretamente com este botão:
+   [![Adicione esta integração ao seu Home Assistant.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ripree)
    O primeiro arranque descarrega o registo (~3 MB).
 
 ## Configuração

@@ -24,9 +24,14 @@ the Home Assistant **Android Auto** app, with the price per kWh.
 
 ## Installation (HACS)
 
+[![Open your Home Assistant instance and install this repository through HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zacaro&repository=electrolineras&category=integration)
+
+The button opens your Home Assistant (the first time it asks for your instance URL) and takes you to this repository in HACS. Or manually:
+
 1. HACS → Integrations → ⋮ → Custom repositories → add `https://github.com/zacaro/electrolineras` as *Integration*.
 2. Install **Electrolineras España (RIPREE)** and restart Home Assistant.
-3. Settings → Devices & services → Add integration → **Electrolineras España (RIPREE)**.
+3. Settings → Devices & services → Add integration → **Electrolineras España (RIPREE)**, or directly with this button:
+   [![Add this integration to your Home Assistant.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ripree)
    The first start downloads the registry (~3 MB).
 
 ## Configuration

@@ -25,9 +25,14 @@ oficiales del **RIPREE** (Registro de Instalaciones de Puntos de Recarga Eléctr
 
 ## Instalación (HACS)
 
+[![Abrir tu Home Assistant e instalar este repositorio desde HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zacaro&repository=electrolineras&category=integration)
+
+El botón abre tu Home Assistant (la primera vez te pide la URL de tu instancia) y te lleva a este repositorio en HACS. O bien, a mano:
+
 1. HACS → Integraciones → ⋮ → Repositorios personalizados → añade `https://github.com/zacaro/electrolineras` como *Integración*.
 2. Instala **Electrolineras España (RIPREE)** y reinicia Home Assistant.
-3. Ajustes → Dispositivos y servicios → Añadir integración → **Electrolineras España (RIPREE)**.
+3. Ajustes → Dispositivos y servicios → Añadir integración → **Electrolineras España (RIPREE)**, o directamente con este botón:
+   [![Añadir la integración a tu Home Assistant.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ripree)
    El primer arranque descarga el registro (~3 MB).
 
 ## Configuración
