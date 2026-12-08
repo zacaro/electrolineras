@@ -39,6 +39,8 @@ Adicione pesquisas na página da integração (**Adicionar pesquisa**). Cada uma
 | Raio | Raio de pesquisa em km |
 | Potência mínima / conectores / pontos mínimos | Filtros rígidos (Tipo 2, CCS2, CHAdeMO…) |
 | Só 24h / só abertos agora | Filtros de horário |
+| Só operacionais / só públicos | Usam o estado e o tipo de uso do Open Charge Map: «operacionais» exige que o OCM confirme que funciona (sem chave do OCM não haverá resultados); «públicos» exclui os que o OCM indique como privados. O RIPREE não informa o tipo de acesso |
+| Só com preço conhecido | Exclui os postos sem preço (do OCM ou dos seus preços por operador) |
 | Preço máximo | Só se aplica quando o preço é conhecido |
 | O que priorizar | Equilibrado, mais próximo, mais barato ou mais rápido (pesos da pontuação) |
 | Número de sensores | Quantos sensores de «melhor posto» criar (1–10) |

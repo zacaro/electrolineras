@@ -177,6 +177,8 @@ class LiveStation:
     operational: bool | None = None
     status: str = ""
     last_status_update: str | None = None
+    usage_type: str = ""
+    private: bool | None = None
     url: str | None = None
 
 

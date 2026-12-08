@@ -43,6 +43,7 @@ def result_attributes(result: Result) -> dict[str, Any]:
             {
                 "live_status": live.status,
                 "live_status_updated": live.last_status_update,
+                "usage_type": live.usage_type,
                 "usage_cost": live.usage_cost,
                 "ocm_url": live.url,
             }

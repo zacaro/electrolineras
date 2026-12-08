@@ -47,6 +47,9 @@
           "data": {
             "name": "Nome",
             "origin_entity": "Origem (zona, pessoa ou localizador)",
+            "only_operational": "Só com estado operacional confirmado (requer Open Charge Map)",
+            "only_public": "Só acesso público (exclui os privados indicados pelo Open Charge Map)",
+            "only_with_price": "Só com preço conhecido",
             "radius_km": "Raio (km)",
             "min_power_kw": "Potência mínima (kW)",
             "connectors": "Tipos de conector (vazio = qualquer)",
@@ -61,6 +64,9 @@
         "reconfigure": {
           "title": "Editar pesquisa",
           "data": {
+            "only_operational": "Só com estado operacional confirmado (requer Open Charge Map)",
+            "only_public": "Só acesso público (exclui os privados indicados pelo Open Charge Map)",
+            "only_with_price": "Só com preço conhecido",
             "name": "Nome",
             "origin_entity": "Origem (zona, pessoa ou localizador)",
             "radius_km": "Raio (km)",
@@ -125,6 +131,9 @@
         "connectors": {"name": "Conectores", "description": "Tipos de conector aceites (vazio = qualquer)."},
         "min_points": {"name": "Pontos mínimos", "description": "Número mínimo de pontos de carregamento."},
         "only_24h": {"name": "Só 24h", "description": "Só postos abertos 24 horas."},
+        "only_operational": {"name": "Só operacionais", "description": "Só postos confirmados como operacionais pelo Open Charge Map."},
+        "only_public": {"name": "Só públicos", "description": "Exclui os postos que o Open Charge Map indique como privados."},
+        "only_with_price": {"name": "Só com preço", "description": "Só postos com preço conhecido."},
         "max_price": {"name": "Preço máximo", "description": "Preço máximo em €/kWh (só se aplica quando é conhecido)."},
         "preference": {"name": "Preferência", "description": "O que priorizar na ordenação."},
         "max_results": {"name": "Resultados máximos", "description": "Número de postos a devolver."}

@@ -45,6 +45,18 @@ find_along_route:
       default: false
       selector:
         boolean:
+    only_operational:
+      default: false
+      selector:
+        boolean:
+    only_public:
+      default: false
+      selector:
+        boolean:
+    only_with_price:
+      default: false
+      selector:
+        boolean:
     max_price:
       selector:
         number:

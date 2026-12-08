@@ -38,6 +38,9 @@ from .const import (
     CONF_OCM_API_KEY,
     CONF_ONLY_24H,
     CONF_ONLY_OPEN,
+    CONF_ONLY_OPERATIONAL,
+    CONF_ONLY_PUBLIC,
+    CONF_ONLY_WITH_PRICE,
     CONF_OPERATOR_PRICES,
     CONF_ORIGIN,
     CONF_PREFERENCE,
@@ -218,6 +221,9 @@ class SearchSubentryFlow(ConfigSubentryFlow):
                 vol.Required(CONF_MIN_POINTS, default=1): _number(1, 20, 1),
                 vol.Required(CONF_ONLY_24H, default=False): BooleanSelector(),
                 vol.Required(CONF_ONLY_OPEN, default=False): BooleanSelector(),
+                vol.Required(CONF_ONLY_OPERATIONAL, default=False): BooleanSelector(),
+                vol.Required(CONF_ONLY_PUBLIC, default=False): BooleanSelector(),
+                vol.Required(CONF_ONLY_WITH_PRICE, default=False): BooleanSelector(),
                 vol.Optional(CONF_MAX_PRICE): _number(0, 2, 0.01, "€/kWh"),
                 vol.Required(CONF_PREFERENCE, default=PREF_BALANCED): SelectSelector(
                     SelectSelectorConfig(

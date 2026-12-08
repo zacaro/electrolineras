@@ -7,6 +7,7 @@ import pytest
 from custom_components.ripree.attributes import display_name, result_title, short_operator
 from custom_components.ripree.geo import distance_to_polyline, haversine_km
 from custom_components.ripree.models import ChargePoint, Connector, LiveStation, Result, Station
+from custom_components.ripree.ocm import parse_poi
 from custom_components.ripree.pricing import (
     PRICE_SOURCE_OCM,
     PRICE_SOURCE_USER,
@@ -181,6 +182,39 @@ def test_live_price_and_outage(index, stations):
     assert by_id[tesla.id].price_source == PRICE_SOURCE_OCM
     assert by_id[tesla.id].price_eur_kwh == 0.48
     assert wenea.id not in by_id  # out of service stations are excluded
+
+
+def test_quality_filters(index, stations):
+    tesla = next(s for s in stations if s.operator_id == "ES*TSL")
+    wenea = next(s for s in stations if s.id == "2024004176")
+    live = [
+        LiveStation("1", "t", "Tesla", tesla.latitude, tesla.longitude, operational=True),
+        LiveStation("2", "w", "Wenea", wenea.latitude, wenea.longitude, private=True),
+    ]
+
+    def ids(**kwargs):
+        criteria = Criteria(radius_km=5, max_results=50, **kwargs)
+        return {r.station.id for r in search_around(index, MADRID, criteria, live, NOON_MONDAY)}
+
+    everything = ids()
+    assert {tesla.id, wenea.id} <= everything
+
+    # Only stations whose operational status is confirmed by the live source
+    assert ids(only_operational=True) == {tesla.id}
+    # Private stations reported by the live source are dropped; unknown ones are kept
+    public = ids(only_public=True)
+    assert wenea.id not in public and tesla.id in public
+    assert len(public) == len(everything) - 1
+    # Only stations with a known price (here from the operator override)
+    assert ids(only_with_price=True, operator_prices={"es*tsl": 0.5}) == {tesla.id}
+    assert ids(only_with_price=True) == set()
+
+
+def test_parse_poi_usage_type():
+    base = {"ID": 1, "AddressInfo": {"Latitude": 1, "Longitude": 2}}
+    assert parse_poi({**base, "UsageType": {"ID": 1, "Title": "Public"}}).private is False
+    assert parse_poi({**base, "UsageType": {"ID": 3, "Title": "Private"}}).private is True
+    assert parse_poi(base).private is None
 
 
 def test_max_price_ignores_unknown(index):

@@ -12,6 +12,9 @@ from .pricing import parse_usage_cost
 OCM_URL = "https://api.openchargemap.io/v3/poi"
 OCM_STATION_URL = "https://map.openchargemap.io/?id={id}"
 MAX_RESULTS = 500
+# OCM usage types: 2 = private (staff/visitors/customers), 3 = private restricted access,
+# 6 = privately owned (notice required)
+OCM_PRIVATE_USAGE_IDS = {2, 3, 6}
 
 
 class OcmError(Exception):
@@ -29,6 +32,7 @@ def parse_poi(poi: dict[str, Any]) -> LiveStation | None:
     if lat is None or lon is None:
         return None
     status = poi.get("StatusType") or {}
+    usage = poi.get("UsageType") or {}
     usage_cost = (poi.get("UsageCost") or "").strip()
     return LiveStation(
         id=str(poi.get("ID")),
@@ -41,6 +45,8 @@ def parse_poi(poi: dict[str, Any]) -> LiveStation | None:
         operational=status.get("IsOperational"),
         status=status.get("Title") or "",
         last_status_update=poi.get("DateLastStatusUpdate"),
+        usage_type=usage.get("Title") or "",
+        private=None if usage.get("ID") is None else usage.get("ID") in OCM_PRIVATE_USAGE_IDS,
         url=OCM_STATION_URL.format(id=poi.get("ID")),
     )
 

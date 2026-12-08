@@ -9,11 +9,13 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from .attributes import short_operator
 from .geo import Point, bounding_box, distance_to_polyline, haversine_km
 from .models import LiveStation, Result, Station
 from .pricing import resolve_price
 
 MATCH_DISTANCE_KM = 0.12
+CLOSE_MATCH_KM = 0.04
 GRID_SIZE_DEG = 0.1
 UNKNOWN_PRICE_SCORE = 0.4
 POWER_REFERENCE_KW = 150.0
@@ -61,6 +63,9 @@ class Criteria:
     min_points: int = 1
     only_24h: bool = False
     only_open_now: bool = False
+    only_operational: bool = False
+    only_public: bool = False
+    only_with_price: bool = False
     max_price: float | None = None
     preference: str = PREF_BALANCED
     max_results: int = 5
@@ -118,8 +123,19 @@ class StationIndex:
         return found
 
 
+def _same_operator(station: Station, candidate: LiveStation) -> bool:
+    """Return True when the live station mentions a distinctive word of the operator name."""
+    words = re.findall(r"[a-záéíóúñü]{4,}", short_operator(station.operator).lower())
+    haystack = f"{candidate.operator} {candidate.name}".lower()
+    return any(word in haystack for word in words)
+
+
 def match_live(stations: Iterable[Station], live: Sequence[LiveStation]) -> dict[str, LiveStation]:
-    """Match each registry station to the nearest live station within ~120 m."""
+    """Match each registry station to the nearest live station.
+
+    Within ~40 m the match is accepted on location alone; up to ~120 m the operators must agree,
+    otherwise neighbouring stations of different operators would borrow each other's status.
+    """
     matches: dict[str, LiveStation] = {}
     if not live:
         return matches
@@ -132,7 +148,10 @@ def match_live(stations: Iterable[Station], live: Sequence[LiveStation]) -> dict
                 (station.latitude, station.longitude),
                 (candidate.latitude, candidate.longitude),
             )
-            if dist <= MATCH_DISTANCE_KM and (best is None or dist < best[0]):
+            close = dist <= CLOSE_MATCH_KM
+            if (close or (dist <= MATCH_DISTANCE_KM and _same_operator(station, candidate))) and (
+                best is None or dist < best[0]
+            ):
                 best = (dist, candidate)
         if best:
             matches[station.id] = best[1]
@@ -158,6 +177,12 @@ def _passes(
     if criteria.only_open_now and open_now is False:
         return False
     if live is not None and live.operational is False:
+        return False
+    if criteria.only_operational and (live is None or live.operational is not True):
+        return False
+    if criteria.only_public and live is not None and live.private:
+        return False
+    if criteria.only_with_price and price is None:
         return False
     if criteria.max_price is not None and price is not None:
         return price <= criteria.max_price

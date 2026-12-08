@@ -39,6 +39,8 @@ Add searches from the integration page (**Add search**). Each search has:
 | Radius | Search radius in km |
 | Minimum power / connectors / minimum points | Hard filters (Type 2, CCS2, CHAdeMO…) |
 | Only 24h / only open now | Opening-hours filters |
+| Only operational / only public | Use Open Charge Map status and usage type: “operational” requires OCM to confirm it works (no results without an OCM key); “public” drops stations OCM reports as private. RIPREE has no access information |
+| Only with known price | Drops stations without a price (from OCM or your operator prices) |
 | Maximum price | Applied only when the price is known |
 | What matters most | Balanced, closest, cheapest or fastest (scoring weights) |
 | Number of sensors | How many “best station” sensors to create (1–10) |
