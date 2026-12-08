@@ -125,6 +125,14 @@ scripts/wsl_test.sh    # ejecuta los tests
 
 Español, inglés y portugués.
 
+## Aviso
+
+- Proyecto no oficial: no está afiliado ni respaldado por el MITERD, la DGT ni Open Charge Map.
+- Parte del código y de la documentación se ha desarrollado con ayuda de herramientas de IA, y ha sido revisado y probado por el autor.
+- Los datos de RIPREE y de Open Charge Map pueden estar desactualizados o ser incorrectos (estado, precio, acceso). Los precios por operador los introduces tú.
+- No manipules la pantalla del coche mientras conduces.
+- El software se ofrece «tal cual», sin garantías (véase la [licencia MIT](LICENSE)).
+
 ## Atribución
 
 RIPREE: Ministerio para la Transición Ecológica y el Reto Demográfico, publicado a través del NAP de la DGT.
