@@ -1,12 +1,12 @@
 {
   "domain": "ripree",
-  "name": "RIPREE EV Charging Spain",
-  "codeowners": [],
+  "name": "Electrolineras España (RIPREE)",
+  "codeowners": ["@zacaro"],
   "config_flow": true,
-  "documentation": "https://github.com/CHANGE_ME/ha-ripree",
+  "documentation": "https://github.com/zacaro/electrolineras",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/CHANGE_ME/ha-ripree/issues",
+  "issue_tracker": "https://github.com/zacaro/electrolineras/issues",
   "requirements": [],
   "version": "0.1.0"
 }

@@ -1,80 +1,107 @@
-# RIPREE EV Charging Spain for Home Assistant
+# Electrolineras España (RIPREE) para Home Assistant
 
-Find the best EV charging station near you (or along your route) in Spain, using the **official RIPREE registry**
-(MITERD) enriched with **Open Charge Map** status/tariffs, and show the top results as navigable POIs in the
-**Android Auto** Home Assistant app.
+[![hacs](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+[![Tests](https://github.com/zacaro/electrolineras/actions/workflows/test.yaml/badge.svg)](https://github.com/zacaro/electrolineras/actions/workflows/test.yaml)
+[![Validate](https://github.com/zacaro/electrolineras/actions/workflows/validate.yaml/badge.svg)](https://github.com/zacaro/electrolineras/actions/workflows/validate.yaml)
 
-> Status: `0.1.0` – first working version. See [docs/data-sources.md](docs/data-sources.md) for what each source provides.
+🇪🇸 Español · [🇬🇧 English](README.en.md) · [🇵🇹 Português](README.pt.md)
 
-## How it works
+Encuentra la **mejor electrolinera de España** según tus criterios (cerca de ti o a lo largo de una ruta), con datos
+oficiales del **RIPREE** (Registro de Instalaciones de Puntos de Recarga Eléctrica, MITERD) enriquecidos con
+**Open Charge Map**. Los mejores resultados aparecen como destinos navegables en la app de Home Assistant para
+**Android Auto**, con el precio del kWh.
 
-- The RIPREE registry (~10k stations, 36k charge points) is downloaded once a day from the DGT NAP and cached locally.
-  It has location, operator, connector types, power and opening hours — **but no price and no live availability**.
-- Optionally, a free [Open Charge Map](https://openchargemap.org/site/develop/api) API key adds out-of-service
-  detection and the tariff text (parsed to €/kWh when possible).
-- You can also declare **prices per operator** (`Iberdrola = 0.45`), which take priority over any other price.
-- Each *search* ranks stations around a tracked entity (a zone, a person or a device tracker) and updates when it moves.
+> Estado: `0.1.0`, primera versión funcional. Qué aporta cada fuente: [docs/data-sources.es.md](docs/data-sources.es.md).
 
-## Installation (HACS)
+## Cómo funciona
 
-1. HACS → Integrations → ⋮ → Custom repositories → add this repository as *Integration*.
-2. Install **RIPREE EV Charging Spain** and restart Home Assistant.
-3. Settings → Devices & services → Add integration → **RIPREE EV Charging Spain**. The first start downloads the registry (~3 MB).
+- El registro RIPREE (unas 10 000 estaciones y 36 000 puntos de recarga) se descarga una vez al día del Punto de Acceso
+  Nacional de la DGT y se guarda en caché. Incluye ubicación, operador, tipos de conector, potencia y horario,
+  **pero no precio ni disponibilidad en tiempo real**.
+- Opcionalmente, una [clave API gratuita de Open Charge Map](https://openchargemap.org/site/develop/api) añade la
+  detección de estaciones fuera de servicio y el texto de la tarifa (se convierte a €/kWh cuando es posible).
+- También puedes indicar **precios por operador** (`Iberdrola = 0.45`), que tienen prioridad sobre cualquier otro precio.
+- Cada *búsqueda* ordena las estaciones alrededor de una entidad (zona, persona o rastreador) y se actualiza cuando esta se mueve.
 
-## Configuration
+## Instalación (HACS)
 
-Add searches from the integration page (**Add search**). Each search has:
+1. HACS → Integraciones → ⋮ → Repositorios personalizados → añade `https://github.com/zacaro/electrolineras` como *Integración*.
+2. Instala **Electrolineras España (RIPREE)** y reinicia Home Assistant.
+3. Ajustes → Dispositivos y servicios → Añadir integración → **Electrolineras España (RIPREE)**.
+   El primer arranque descarga el registro (~3 MB).
 
-| Option | Description |
+## Configuración
+
+Añade búsquedas desde la página de la integración (**Añadir búsqueda**). Cada una tiene:
+
+| Opción | Descripción |
 |---|---|
-| Origin | `zone`, `person`, `device_tracker` or `sensor` with coordinates |
-| Radius | Search radius in km |
-| Minimum power / connectors / minimum points | Hard filters (Type 2, CCS2, CHAdeMO…) |
-| Only 24h / only open now | Opening-hours filters |
-| Maximum price | Applied only when the price is known |
-| Preference | Balanced, closest, cheapest or fastest (scoring weights) |
-| Number of sensors | How many “best station” sensors to create (1–10) |
+| Origen | `zone`, `person`, `device_tracker` o `sensor` con coordenadas |
+| Radio | Radio de búsqueda en km |
+| Potencia mínima / conectores / puntos mínimos | Filtros duros (Tipo 2, CCS2, CHAdeMO…) |
+| Solo 24h / solo abiertas ahora | Filtros de horario |
+| Precio máximo | Solo se aplica cuando el precio es conocido |
+| Qué priorizar | Equilibrado, más cercana, más barata o más rápida (pesos de la puntuación) |
+| Número de sensores | Cuántos sensores de «mejor estación» crear (1–10) |
 
-Integration options: Open Charge Map API key and operator prices (one `operator = €/kWh` per line; the operator can be
-the RIPREE code such as `ES*TSL` or part of its name).
+Opciones de la integración: clave API de Open Charge Map y precios por operador (uno por línea, `operador = €/kWh`; el
+operador puede ser el código RIPREE, como `ES*TSL`, o parte de su nombre).
 
-## Entities
+## Entidades
 
-Per search:
+Por cada búsqueda:
 
-- `sensor.<name>_1 … _N` – the N best stations. State = price in €/kWh (unknown when no price is known).
-  Attributes include `latitude`/`longitude`, operator, address, distance, `max_power_kw`, connectors, points,
-  `open_now`, `price_source`, `score`. The friendly name is the station label (`Station · 150 kW · 0.45 €/kWh`),
-  while the entity id stays stable.
-- `sensor.<name>_matching_stations` – count and list of results (no coordinates).
-- Diagnostic: number of stations in the registry.
+- `sensor.<nombre>_1 … _N`: las N mejores estaciones. Estado = precio en €/kWh (desconocido si no hay precio).
+  Los atributos incluyen `latitude`/`longitude`, operador, dirección, distancia, `max_power_kw`, conectores, puntos,
+  `open_now`, `price_source` y `score`. El nombre visible es la estación (`Estación · 150 kW · 0,45 €/kWh`)
+  y el `entity_id` se mantiene estable.
+- `sensor.<nombre>_matching_stations`: número y lista de resultados (sin coordenadas).
+- Diagnóstico: número de estaciones en el registro.
 
 ### Android Auto
 
-The Android Auto app lists `sensor` entities with a location in its navigation screen. Add the best-station sensors as
-*Android Auto favorites* in the companion app and they will be offered as destinations.
+La app de Home Assistant lista en su pantalla de navegación las entidades `sensor` con ubicación. Añade los sensores de
+mejor estación como *favoritos de Android Auto* en la app y se ofrecerán como destino.
 
-### Service `ripree.find_along_route`
+### Servicio `ripree.find_along_route`
 
-Returns stations within a maximum detour of a route (a list of points, or a straight line between `origin` and
-`destination`). Supports the same filters and returns `{results: [...]}` with `detour_km` and `route_position_km`.
+Devuelve las estaciones dentro de un desvío máximo de una ruta (lista de puntos o línea recta entre `origin` y
+`destination`). Admite los mismos filtros y devuelve `{results: [...]}` con `detour_km` y `route_position_km`.
 
-## Development
+Ejemplo:
 
-HA's test harness needs a POSIX system. On Windows use WSL:
-
-```bash
-scripts/wsl_setup.sh   # once: creates ~/ripree-venv with Python 3.14 + pytest-homeassistant-custom-component
-scripts/wsl_test.sh    # runs the tests
+```yaml
+action: ripree.find_along_route
+data:
+  origin: person.yo
+  destination: zone.casa
+  max_detour_km: 5
+  min_power_kw: 50
+  connectors: [ccs2]
+response_variable: estaciones
 ```
 
-## Roadmap
+## Desarrollo
 
-- Validate presentation in Android Auto's desktop head unit and CarPlay (CarPlay support to be verified).
-- Real-time availability (e.g. DATEX II status feeds if/when published, other operators' APIs).
-- Routing-aware detours (use a routing integration instead of straight lines).
-- Repairs for stale data, diagnostics, brand assets, HACS default-repository submission.
+El entorno de pruebas de HA necesita un sistema POSIX. En Windows usa WSL:
 
-## Attribution
+```bash
+scripts/wsl_setup.sh   # una vez: crea ~/ripree-venv con Python 3.14 + pytest-homeassistant-custom-component
+scripts/wsl_test.sh    # ejecuta los tests
+```
 
-RIPREE: Ministerio para la Transición Ecológica y el Reto Demográfico, published through DGT NAP. Live data: Open Charge Map.
+## Hoja de ruta
+
+- Validar la presentación en Android Auto (DHU) y CarPlay (por confirmar que CarPlay lo soporte).
+- Disponibilidad en tiempo real (feeds DATEX II de estado si se publican, APIs de operadores).
+- Desvíos reales con un servicio de rutas en lugar de líneas rectas.
+- Reparaciones por datos obsoletos, diagnósticos, imágenes de marca y publicación en el repositorio por defecto de HACS.
+
+## Traducciones
+
+Español, inglés y portugués.
+
+## Atribución
+
+RIPREE: Ministerio para la Transición Ecológica y el Reto Demográfico, publicado a través del NAP de la DGT.
+Datos en vivo: Open Charge Map. Licencia del código: [MIT](LICENSE).
