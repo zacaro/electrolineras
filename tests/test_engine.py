@@ -2,9 +2,11 @@
 
 from datetime import datetime
 
-from custom_components.ripree.attributes import display_name
+import pytest
+
+from custom_components.ripree.attributes import display_name, result_title, short_operator
 from custom_components.ripree.geo import distance_to_polyline, haversine_km
-from custom_components.ripree.models import ChargePoint, Connector, LiveStation, Station
+from custom_components.ripree.models import ChargePoint, Connector, LiveStation, Result, Station
 from custom_components.ripree.pricing import (
     PRICE_SOURCE_OCM,
     PRICE_SOURCE_USER,
@@ -61,7 +63,42 @@ def test_display_name_falls_back_to_address():
         return Station("1", name, "ENDESA X WAY", "ES*EDX", 0, 0, address="Calle Mayor 1")
 
     assert display_name(station("Parking Centro")) == "Parking Centro"
-    assert display_name(station("62126022680001")) == "Endesa X Way Calle Mayor 1"
+    assert display_name(station("62126022680001")) == "Calle Mayor 1"
+
+
+@pytest.mark.parametrize(
+    ("operator", "expected"),
+    [
+        ("IBERDROLA CLIENTES S.A.U", "Iberdrola"),
+        ("REPSOL SOLUCIONES ENERGÉTICAS SA", "Repsol"),
+        ("ENDESA X WAY, S.L.", "Endesa X Way"),
+        ("Etecnic Movilidad Electrica, SRL", "Etecnic"),
+        ("Wenea Services Spain, S.L.", "Wenea"),
+        ("WENEA EMOBILITY SERVICES S.L.", "Wenea"),
+        ("TotalEnergies Charging Services España, SLU", "TotalEnergies"),
+        ("(ZUNDER) Grupo Easychargar SA", "Zunder"),
+        ("IONITY GmbH Sucursal en España", "Ionity"),
+        ("Tesla Spain SLU", "Tesla"),
+        ("CHARGING TOGETHER SL", "Charging Together"),
+        ("Galp Energía España, S.A.U.", "Galp"),
+        ("Consejo Insular de la Energía de Gran Canaria", "Consejo Insular de la…"),
+    ],
+)
+def test_short_operator(operator, expected):
+    assert short_operator(operator) == expected
+
+
+def test_result_title_format():
+    point = ChargePoint("p", (Connector("ccs2", 250.0, True),))
+    station = Station("1", "Vigo, Spain", "Tesla Spain SLU", "ES*TSL", 0, 0, points=(point,))
+    result = Result(station, 1.0, 90.0, price_eur_kwh=0.39)
+    assert result_title(result, "es") == "Tesla · 250 kW · 0,39 €/kWh · Vigo, Spain"
+    assert result_title(result, "en") == "Tesla · 250 kW · 0.39 €/kWh · Vigo, Spain"
+    station.name = "Madrid, Spain - Plaza de los Mostenses largo"
+    assert result_title(result, "es") == "Tesla · 250 kW · 0,39 €/kWh"
+    result.price_eur_kwh = None
+    station.name = "Madrid centro"
+    assert result_title(result, "es") == "Tesla · 250 kW · Madrid centro"
 
 
 def test_parse_usage_cost():
