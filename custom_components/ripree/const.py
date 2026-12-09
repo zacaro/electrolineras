@@ -25,7 +25,7 @@ CONF_MAX_RESULTS = "max_results"
 
 DEFAULT_RADIUS_KM = 10
 DEFAULT_MAX_RESULTS = 5
-MAX_RESULTS_LIMIT = 10
+MAX_RESULTS_LIMIT = 9  # a single digit keeps alphabetical order equal to rank order in car UIs
 
 REGISTRY_REFRESH = timedelta(hours=24)
 SEARCH_REFRESH = timedelta(minutes=15)

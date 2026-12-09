@@ -12,9 +12,10 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import RipreeConfigEntry
-from .attributes import result_attributes, result_title
+from .attributes import result_attributes, result_title, tier_icon
 from .const import ATTRIBUTION
 from .coordinator import SearchCoordinator
+from .sensor import _search_device
 
 SOURCE = "ripree"
 PARALLEL_UPDATES = 0
@@ -41,7 +42,6 @@ class BestStationMarker(CoordinatorEntity[SearchCoordinator], GeolocationEvent):
     """Map marker of the Nth best station (state = distance in km)."""
 
     _attr_has_entity_name = False
-    _attr_icon = "mdi:ev-station"
     _attr_source = SOURCE
     _attr_unit_of_measurement = UnitOfLength.KILOMETERS
     _attr_attribution = ATTRIBUTION
@@ -50,8 +50,10 @@ class BestStationMarker(CoordinatorEntity[SearchCoordinator], GeolocationEvent):
         """Initialize."""
         super().__init__(coordinator)
         self._rank = rank
-        self._default_name = f"{subentry.title} #{rank}"
+        self._object_id = f"{subentry.title} #{rank}"
+        self._placeholder = f"{rank} · {subentry.title}"
         self._attr_unique_id = f"{subentry.subentry_id}_map_{rank}"
+        self._attr_device_info = _search_device(subentry)
 
     @property
     def _result(self):
@@ -63,7 +65,7 @@ class BestStationMarker(CoordinatorEntity[SearchCoordinator], GeolocationEvent):
     @property
     def suggested_object_id(self) -> str:
         """Return a stable entity id; the display name changes with the station."""
-        return self._default_name
+        return self._object_id
 
     @property
     def available(self) -> bool:
@@ -72,9 +74,14 @@ class BestStationMarker(CoordinatorEntity[SearchCoordinator], GeolocationEvent):
 
     @property
     def name(self) -> str:
-        """Return the station label."""
+        """Return 'rank · power · place'."""
         result = self._result
-        return result_title(result) if result else self._default_name
+        return result_title(result, self._rank) if result else self._placeholder
+
+    @property
+    def icon(self) -> str:
+        """Return an icon reflecting the charging power tier."""
+        return tier_icon(self._result)
 
     @property
     def distance(self) -> float | None:

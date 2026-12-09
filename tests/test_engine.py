@@ -4,7 +4,13 @@ from datetime import datetime
 
 import pytest
 
-from custom_components.ripree.attributes import display_name, result_title, short_operator
+from custom_components.ripree.attributes import (
+    display_name,
+    power_tier,
+    result_title,
+    short_operator,
+    tier_icon,
+)
 from custom_components.ripree.coordinator import _load_cache
 from custom_components.ripree.geo import distance_to_polyline, haversine_km
 from custom_components.ripree.models import ChargePoint, Connector, LiveStation, Result, Station
@@ -93,14 +99,43 @@ def test_short_operator(operator, expected):
 def test_result_title_format():
     point = ChargePoint("p", (Connector("ccs2", 250.0, True),))
     station = Station("1", "Vigo, Spain", "Tesla Spain SLU", "ES*TSL", 0, 0, points=(point,))
-    result = Result(station, 1.0, 90.0, price_eur_kwh=0.39)
-    # Power and operator first (car UIs cut names at ~13 chars); price lives in the state.
-    assert result_title(result) == "250 kW · Tesla · Vigo, Spain"
-    station.name = "Madrid, Spain - Plaza de los Mostenses largo"
-    assert result_title(result) == "250 kW · Tesla"
-    station.operator = ""
-    station.name = "Madrid centro"
-    assert result_title(result) == "250 kW · Madrid centro"
+    result = Result(station, 1.0, 90.0, price_eur_kwh=0.39, power_kw=250.0)
+    # Car UIs sort alphabetically by name, so the rank leads; the price lives in the state.
+    assert result_title(result, 1) == "1 · 250 kW · Vigo, Spain"
+    assert result_title(result, 3) == "3 · 250 kW · Vigo, Spain"
+    station.name = "62126022680001"  # bare codes fall back to the address
+    station.address = "Calle Mayor 1"
+    assert result_title(result, 2) == "2 · 250 kW · Calle Mayor 1"
+    result.power_kw = 0
+    assert result_title(result, 2) == "2 · Calle Mayor 1"
+
+
+@pytest.mark.parametrize(
+    ("power", "tier", "icon"),
+    [
+        (7.4, "slow", "mdi:battery-charging-low"),
+        (21.9, "slow", "mdi:battery-charging-low"),
+        (22, "medium", "mdi:battery-charging-medium"),
+        (49.9, "medium", "mdi:battery-charging-medium"),
+        (50, "fast", "mdi:battery-charging-high"),
+        (350, "fast", "mdi:battery-charging-high"),
+    ],
+)
+def test_power_tiers(power, tier, icon):
+    point = ChargePoint("p", (Connector("ccs2", power, True),))
+    result = Result(
+        Station("1", "x", "Op", "ES*X", 0, 0, points=(point,)), 1.0, 1.0, power_kw=power
+    )
+    assert power_tier(power) == tier
+    assert tier_icon(result) == icon
+    assert tier_icon(None) == "mdi:ev-station"
+
+
+def test_result_power_uses_wanted_connectors(index):
+    # The Madrid sample has CHAdeMO/CCS2 (50 kW) and Type 2 at lower power in the same stations
+    criteria = Criteria(radius_km=5, connectors=frozenset({"type2"}), max_results=20)
+    for result in search_around(index, MADRID, criteria, [], NOON_MONDAY):
+        assert result.power_kw == result.station.max_power_for(frozenset({"type2"}))
 
 
 def test_parse_usage_cost():

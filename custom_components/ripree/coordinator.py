@@ -39,6 +39,7 @@ from .const import (
     DEFAULT_RADIUS_KM,
     DOMAIN,
     LIVE_REFRESH,
+    MAX_RESULTS_LIMIT,
     MIN_MOVE_KM,
     REGISTRY_REFRESH,
     SEARCH_REFRESH,
@@ -154,7 +155,7 @@ def criteria_from_options(options: dict, operator_prices: dict[str, float]) -> C
         only_direct_payment=bool(options.get(CONF_ONLY_DIRECT_PAYMENT, False)),
         max_price=options.get(CONF_MAX_PRICE),
         preference=options.get(CONF_PREFERENCE, PREF_BALANCED),
-        max_results=int(options.get(CONF_MAX_RESULTS, DEFAULT_MAX_RESULTS)),
+        max_results=min(int(options.get(CONF_MAX_RESULTS, DEFAULT_MAX_RESULTS)), MAX_RESULTS_LIMIT),
         operator_prices=operator_prices,
     )
 

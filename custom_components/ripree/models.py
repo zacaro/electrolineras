@@ -202,6 +202,7 @@ class Result:
     score: float
     price_eur_kwh: float | None = None
     price_source: str | None = None
+    power_kw: float = 0.0
     live: LiveStation | None = None
     open_now: bool | None = None
     detour_km: float | None = None

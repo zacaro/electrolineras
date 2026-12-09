@@ -244,6 +244,7 @@ def rank(
                 score=round(score * 100, 1),
                 price_eur_kwh=price,
                 price_source=source,
+                power_kw=station.max_power_for(wanted),
                 live=live,
                 open_now=open_now,
                 detour_km=None if detour is None else round(detour, 2),

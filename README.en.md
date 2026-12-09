@@ -49,7 +49,7 @@ Add searches from the integration page (**Add search**). Each search has:
 | Only with direct payment | Only stations RIPREE lists as accepting bank card or NFC, with no app or RFID card. Stations without payment data are dropped |
 | Maximum price | Applied only when the price is known |
 | What matters most | Balanced, closest, cheapest or fastest (scoring weights) |
-| Number of sensors | How many “best station” sensors to create (1–10) |
+| Number of sensors | How many “best station” sensors to create (1–9) |
 
 Integration options: Open Charge Map API key and operator prices (one `operator = €/kWh` per line; the operator can be
 the RIPREE code such as `ES*TSL` or part of its name).
@@ -59,15 +59,21 @@ the RIPREE code such as `ES*TSL` or part of its name).
 Per search:
 
 - `sensor.<name>_1 … _N`: the N best stations. State = price in €/kWh (unknown when no price is known).
-  Attributes include `latitude`/`longitude`, operator, address, distance, `max_power_kw`, connectors, points,
-  `open_now`, `price_source` and `score`. The friendly name is `150 kW · Iberdrola` (plus the station if it fits):
-  Android Auto truncates names at ~13 characters and shows the state (the price) below. The entity id stays stable.
+  Attributes include `latitude`/`longitude`, operator, address, distance, `max_power_kw`, `power_tier`, connectors,
+  points, `open_now`, `price_source` and `score`. The entity id stays stable.
 - `sensor.<name>_matching_stations`: count and list of results (no coordinates).
 - `geo_location.<name>_1 … _N`: one marker per station (state = distance in km) for HA's **native map**.
 - Diagnostic: number of stations in the registry.
 
-Best-station sensors and markers are deliberately not attached to a device: HA prefixes the entity name with the
-device name, which would waste space in car UIs.
+### Names and icons in the car
+
+Android Auto **sorts entities alphabetically by name**, truncates names at ~13 characters and shows the state (the
+price) below. So the name is `rank · power · place` (e.g. `1 · 150 kW · Vigo`): the rank comes first so alphabetical
+order matches the ranking and these entities list before others. The power is that of the connectors you filtered
+for. That is also why the maximum is 9 sensors per search (`10` would sort before `2`).
+
+The icon changes with the power: under 22 kW `battery-charging-low`, 22–50 kW `battery-charging-medium`, 50 kW or
+more `battery-charging-high`. The colour is decided by the car app, not by the integration.
 
 ### Links and map
 

@@ -9,6 +9,32 @@ from .models import Result, Station
 
 MAPS_URL = "https://www.google.com/maps/search/?api=1&query={lat},{lon}"
 
+SLOW_BELOW_KW = 22.0
+MEDIUM_BELOW_KW = 50.0
+TIER_SLOW, TIER_MEDIUM, TIER_FAST = "slow", "medium", "fast"
+# Car UIs tint icons themselves, so the speed tier is conveyed by the glyph.
+TIER_ICONS = {
+    TIER_SLOW: "mdi:battery-charging-low",
+    TIER_MEDIUM: "mdi:battery-charging-medium",
+    TIER_FAST: "mdi:battery-charging-high",
+}
+
+
+def power_tier(power_kw: float) -> str:
+    """Classify a charging power: slow (<22 kW), medium (<50 kW) or fast."""
+    if power_kw < SLOW_BELOW_KW:
+        return TIER_SLOW
+    if power_kw < MEDIUM_BELOW_KW:
+        return TIER_MEDIUM
+    return TIER_FAST
+
+
+def tier_icon(result: Result | None) -> str:
+    """Return the icon matching the power tier of a result."""
+    if result is None:
+        return "mdi:ev-station"
+    return TIER_ICONS[power_tier(result.power_kw)]
+
 
 def result_attributes(result: Result) -> dict[str, Any]:
     """Return a flat, JSON-friendly description of a result."""
@@ -24,7 +50,8 @@ def result_attributes(result: Result) -> dict[str, Any]:
         "province": station.province,
         "distance_km": result.distance_km,
         "score": result.score,
-        "max_power_kw": station.max_power_for(None),
+        "max_power_kw": result.power_kw,
+        "power_tier": power_tier(result.power_kw),
         "connectors": sorted(station.connector_types),
         "points": station.point_count,
         "is_24h": station.is_24h,
@@ -84,7 +111,6 @@ _GENERIC_WORDS = {
 }
 _SMALL_WORDS = {"way", "de", "la", "del", "los", "las", "the", "and", "one"}
 _MAX_OPERATOR_LEN = 22
-_MAX_TITLE_LEN = 48
 
 
 def short_operator(operator: str) -> str:
@@ -114,21 +140,14 @@ def display_name(station: Station) -> str:
     return station.address or station.municipality or name or station.id
 
 
-def result_title(result: Result) -> str:
-    """Return '250 kW · Tesla', plus the station name when it fits.
+def result_title(result: Result, rank: int) -> str:
+    """Return 'rank · power · place', e.g. '1 · 150 kW · Vigo, Spain'.
 
-    Car UIs truncate names at ~13 characters but show the sensor state (the price)
-    below, so the name starts with the most useful short facts and omits the price.
+    Android Auto sorts entities alphabetically by name and truncates at ~13 characters while
+    showing the state (the price) below, so the rank comes first to keep the ranking order.
     """
-    station = result.station
-    operator = short_operator(station.operator)
-    name = display_name(station)
-    power = station.max_power_for(None)
-    parts = [f"{power:g} kW"] if power else []
-    parts.append(operator or name)
-    title = " · ".join(parts)
-    if operator and name.lower() not in operator.lower():
-        with_name = f"{title} · {name}"
-        if len(with_name) <= _MAX_TITLE_LEN:
-            return with_name
-    return title
+    parts = [str(rank)]
+    if result.power_kw:
+        parts.append(f"{result.power_kw:g} kW")
+    parts.append(display_name(result.station))
+    return " · ".join(parts)

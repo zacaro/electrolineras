@@ -13,7 +13,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import RipreeConfigEntry
-from .attributes import result_attributes, result_title
+from .attributes import result_attributes, result_title, tier_icon
 from .const import ATTRIBUTION, DOMAIN
 from .coordinator import RegistryCoordinator, SearchCoordinator
 
@@ -52,7 +52,6 @@ class BestStationSensor(CoordinatorEntity[SearchCoordinator], SensorEntity):
     """Nth best station of a search; latitude/longitude make it navigable in cars."""
 
     _attr_has_entity_name = False
-    _attr_icon = "mdi:ev-station"
     _attr_native_unit_of_measurement = PRICE_UNIT
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_attribution = ATTRIBUTION
@@ -61,10 +60,10 @@ class BestStationSensor(CoordinatorEntity[SearchCoordinator], SensorEntity):
         """Initialize."""
         super().__init__(coordinator)
         self._rank = rank
-        self._default_name = f"{subentry.title} #{rank}"
+        self._object_id = f"{subentry.title} #{rank}"
+        self._placeholder = f"{rank} · {subentry.title}"
         self._attr_unique_id = f"{subentry.subentry_id}_best_{rank}"
-        # No device: HA would prefix the friendly name with the device name, wasting
-        # precious characters in car UIs.
+        self._attr_device_info = _search_device(subentry)
 
     @property
     def _result(self):
@@ -76,13 +75,18 @@ class BestStationSensor(CoordinatorEntity[SearchCoordinator], SensorEntity):
     @property
     def suggested_object_id(self) -> str:
         """Return a stable entity id; the display name changes with the station."""
-        return self._default_name
+        return self._object_id
 
     @property
     def name(self) -> str:
-        """Return the station label (shown by the car UI) or a placeholder."""
+        """Return 'rank · power · place' (cars sort alphabetically by name) or a placeholder."""
         result = self._result
-        return result_title(result) if result else self._default_name
+        return result_title(result, self._rank) if result else self._placeholder
+
+    @property
+    def icon(self) -> str:
+        """Return an icon reflecting the charging power tier."""
+        return tier_icon(self._result)
 
     @property
     def native_value(self) -> float | None:

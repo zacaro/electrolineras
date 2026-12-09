@@ -50,7 +50,7 @@ Añade búsquedas desde la página de la integración (**Añadir búsqueda**). C
 | Solo con pago directo | Solo estaciones que RIPREE indica que aceptan tarjeta bancaria o NFC, sin app ni tarjeta RFID. Si RIPREE no informa del método, se descarta |
 | Precio máximo | Solo se aplica cuando el precio es conocido |
 | Qué priorizar | Equilibrado, más cercana, más barata o más rápida (pesos de la puntuación) |
-| Número de sensores | Cuántos sensores de «mejor estación» crear (1–10) |
+| Número de sensores | Cuántos sensores de «mejor estación» crear (1–9) |
 
 Opciones de la integración: clave API de Open Charge Map y precios por operador (uno por línea, `operador = €/kWh`; el
 operador puede ser el código RIPREE, como `ES*TSL`, o parte de su nombre).
@@ -60,15 +60,22 @@ operador puede ser el código RIPREE, como `ES*TSL`, o parte de su nombre).
 Por cada búsqueda:
 
 - `sensor.<nombre>_1 … _N`: las N mejores estaciones. Estado = precio en €/kWh (desconocido si no hay precio).
-  Los atributos incluyen `latitude`/`longitude`, operador, dirección, distancia, `max_power_kw`, conectores, puntos,
-  `open_now`, `price_source` y `score`. El nombre visible es `150 kW · Iberdrola` (más la estación si cabe): Android
-  Auto corta los nombres a unos 13 caracteres y muestra el estado (el precio) debajo. El `entity_id` se mantiene estable.
+  Los atributos incluyen `latitude`/`longitude`, operador, dirección, distancia, `max_power_kw`, `power_tier`, conectores,
+  puntos, `open_now`, `price_source` y `score`. El `entity_id` se mantiene estable.
 - `sensor.<nombre>_matching_stations`: número y lista de resultados (sin coordenadas).
 - `geo_location.<nombre>_1 … _N`: un marcador por estación (estado = distancia en km), para el **mapa nativo** de HA.
 - Diagnóstico: número de estaciones en el registro.
 
-Los sensores y marcadores de mejor estación no cuelgan de ningún dispositivo a propósito: HA antepone el nombre del
-dispositivo al nombre de la entidad y en el coche se perdería espacio.
+### Nombres e iconos en el coche
+
+Android Auto **ordena las entidades alfabéticamente por nombre**, corta el nombre a unos 13 caracteres y muestra el
+estado (el precio) debajo. Por eso el nombre es `posición · potencia · lugar` (p. ej. `1 · 150 kW · Vigo`): la posición
+va primero para que el orden alfabético coincida con el ranking y para que salgan antes que otras entidades. La
+potencia es la de los conectores que hayas filtrado. Por esto el máximo es de 9 sensores por búsqueda (`10` se
+ordenaría antes que `2`).
+
+El icono cambia según la potencia: menos de 22 kW `battery-charging-low`, de 22 a 50 kW `battery-charging-medium` y
+50 kW o más `battery-charging-high`. El color lo decide la app del coche, no la integración.
 
 ### Enlaces y mapa
 
