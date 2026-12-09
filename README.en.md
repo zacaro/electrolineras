@@ -68,12 +68,13 @@ Per search:
 ### Names and icons in the car
 
 Android Auto **sorts entities alphabetically by name**, truncates names at ~13 characters and shows the state (the
-price) below. So the name is `rank · power · place` (e.g. `1 · 150 kW · Vigo`): the rank comes first so alphabetical
-order matches the ranking and these entities list before others. The power is that of the connectors you filtered
-for. That is also why the maximum is 9 sensors per search (`10` would sort before `2`).
+price) below. So the name is `rank - station name` (e.g. `1 - Mercado de abastos`): the rank comes first so
+alphabetical order matches the ranking and these entities list before others. If the RIPREE name is just a code, the
+address is used. That is also why the maximum is 9 sensors per search (`10` would sort before `2`).
 
-The icon changes with the power: under 22 kW `battery-charging-low`, 22–50 kW `battery-charging-medium`, 50 kW or
-more `battery-charging-high`. The colour is decided by the car app, not by the integration.
+The power is conveyed by the icon, computed from the connectors you filtered for: under 22 kW
+`battery-charging-low`, 22–50 kW `battery-charging-medium`, 50 kW or more `battery-charging-high`. The colour is
+decided by the car app, not by the integration.
 
 ### Links and map
 

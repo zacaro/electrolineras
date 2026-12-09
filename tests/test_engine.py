@@ -100,14 +100,12 @@ def test_result_title_format():
     point = ChargePoint("p", (Connector("ccs2", 250.0, True),))
     station = Station("1", "Vigo, Spain", "Tesla Spain SLU", "ES*TSL", 0, 0, points=(point,))
     result = Result(station, 1.0, 90.0, price_eur_kwh=0.39, power_kw=250.0)
-    # Car UIs sort alphabetically by name, so the rank leads; the price lives in the state.
-    assert result_title(result, 1) == "1 · 250 kW · Vigo, Spain"
-    assert result_title(result, 3) == "3 · 250 kW · Vigo, Spain"
+    # Car UIs sort alphabetically by name, so the rank leads; power is the icon, price the state.
+    assert result_title(result, 1) == "1 - Vigo, Spain"
+    assert result_title(result, 3) == "3 - Vigo, Spain"
     station.name = "62126022680001"  # bare codes fall back to the address
     station.address = "Calle Mayor 1"
-    assert result_title(result, 2) == "2 · 250 kW · Calle Mayor 1"
-    result.power_kw = 0
-    assert result_title(result, 2) == "2 · Calle Mayor 1"
+    assert result_title(result, 2) == "2 - Calle Mayor 1"
 
 
 @pytest.mark.parametrize(

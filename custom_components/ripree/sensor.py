@@ -61,7 +61,7 @@ class BestStationSensor(CoordinatorEntity[SearchCoordinator], SensorEntity):
         super().__init__(coordinator)
         self._rank = rank
         self._object_id = f"{subentry.title} #{rank}"
-        self._placeholder = f"{rank} · {subentry.title}"
+        self._placeholder = f"{rank} - {subentry.title}"
         self._attr_unique_id = f"{subentry.subentry_id}_best_{rank}"
         self._attr_device_info = _search_device(subentry)
 

@@ -68,12 +68,14 @@ Por cada pesquisa:
 ### Nomes e ícones no carro
 
 O Android Auto **ordena as entidades alfabeticamente pelo nome**, corta o nome a cerca de 13 caracteres e mostra o
-estado (o preço) por baixo. Por isso o nome é `posição · potência · local` (p. ex. `1 · 150 kW · Vigo`): a posição vai
-primeiro para que a ordem alfabética coincida com o ranking e para que apareçam antes de outras entidades. A potência é
-a dos conectores que filtrou. Por isso o máximo é de 9 sensores por pesquisa (`10` ordenar-se-ia antes de `2`).
+estado (o preço) por baixo. Por isso o nome é `posição - nome do posto` (p. ex. `1 - Mercado de abastos`): a posição
+vai primeiro para que a ordem alfabética coincida com o ranking e para que apareçam antes de outras entidades. Se o
+nome do RIPREE for apenas um código, usa-se a morada. Por isso o máximo é de 9 sensores por pesquisa (`10`
+ordenar-se-ia antes de `2`).
 
-O ícone muda conforme a potência: menos de 22 kW `battery-charging-low`, de 22 a 50 kW `battery-charging-medium` e
-50 kW ou mais `battery-charging-high`. A cor é decidida pela aplicação do carro, não pela integração.
+A potência é indicada pelo ícone, calculada com os conectores que filtrou: menos de 22 kW `battery-charging-low`, de
+22 a 50 kW `battery-charging-medium` e 50 kW ou mais `battery-charging-high`. A cor é decidida pela aplicação do
+carro, não pela integração.
 
 ### Ligações e mapa
 

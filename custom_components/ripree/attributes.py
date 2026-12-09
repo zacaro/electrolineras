@@ -141,13 +141,10 @@ def display_name(station: Station) -> str:
 
 
 def result_title(result: Result, rank: int) -> str:
-    """Return 'rank · power · place', e.g. '1 · 150 kW · Vigo, Spain'.
+    """Return 'rank - station name', e.g. '1 - Mercado de abastos'.
 
     Android Auto sorts entities alphabetically by name and truncates at ~13 characters while
     showing the state (the price) below, so the rank comes first to keep the ranking order.
+    The power is conveyed by the icon, so it is left out of the name.
     """
-    parts = [str(rank)]
-    if result.power_kw:
-        parts.append(f"{result.power_kw:g} kW")
-    parts.append(display_name(result.station))
-    return " · ".join(parts)
+    return f"{rank} - {display_name(result.station)}"
