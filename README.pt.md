@@ -10,7 +10,7 @@ Encontre o **melhor posto de carregamento de VE em Espanha** segundo os seus cri
 percurso), com dados oficiais do **RIPREE** (MITERD) enriquecidos com o **Open Charge Map**. Os melhores resultados
 aparecem como destinos navegáveis na aplicação Home Assistant para **Android Auto**, com o preço do kWh.
 
-> Estado: `0.1.0`, primeira versão funcional. O que cada fonte fornece: [docs/data-sources.es.md](docs/data-sources.es.md) (em espanhol).
+> Estado: `0.1.0`, primeira versão funcional ([alterações](CHANGELOG.md)). O que cada fonte fornece: [docs/data-sources.es.md](docs/data-sources.es.md) (em espanhol).
 
 ## Como funciona
 
@@ -104,21 +104,6 @@ de melhor posto como *favoritos do Android Auto* na aplicação e serão ofereci
 Devolve os postos dentro de um desvio máximo de um percurso (lista de pontos ou linha reta entre `origin` e
 `destination`). Aceita os mesmos filtros e devolve `{results: [...]}` com `detour_km` e `route_position_km`.
 
-## Desenvolvimento
-
-O ambiente de testes do HA precisa de um sistema POSIX. No Windows use o WSL:
-
-```bash
-scripts/wsl_setup.sh   # uma vez: cria ~/ripree-venv com Python 3.14 + pytest-homeassistant-custom-component
-scripts/wsl_test.sh    # executa os testes
-```
-
-## Roteiro
-
-- Validar a apresentação no Android Auto (DHU) e no CarPlay (a confirmar se o CarPlay o suporta).
-- Disponibilidade em tempo real (feeds DATEX II de estado, se forem publicados, APIs de operadores).
-- Desvios reais com um serviço de rotas em vez de linhas retas.
-- Reparações por dados desatualizados, diagnósticos, imagens de marca e publicação no repositório predefinido do HACS.
 
 ## Traduções
 

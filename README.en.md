@@ -10,7 +10,7 @@ Find the **best EV charging station in Spain** by your own criteria (near you or
 **RIPREE** registry (MITERD) enriched with **Open Charge Map**. The top results show up as navigable destinations in
 the Home Assistant **Android Auto** app, with the price per kWh.
 
-> Status: `0.1.0`, first working version. What each source provides: [docs/data-sources.md](docs/data-sources.md).
+> Status: `0.1.0`, first working version ([changes](CHANGELOG.md)). What each source provides: [docs/data-sources.md](docs/data-sources.md).
 
 ## How it works
 
@@ -102,22 +102,6 @@ as *Android Auto favorites* in the app and they will be offered as destinations.
 
 Returns stations within a maximum detour of a route (a list of points, or a straight line between `origin` and
 `destination`). Supports the same filters and returns `{results: [...]}` with `detour_km` and `route_position_km`.
-
-## Development
-
-HA's test harness needs a POSIX system. On Windows use WSL:
-
-```bash
-scripts/wsl_setup.sh   # once: creates ~/ripree-venv with Python 3.14 + pytest-homeassistant-custom-component
-scripts/wsl_test.sh    # runs the tests
-```
-
-## Roadmap
-
-- Validate presentation in Android Auto's desktop head unit and CarPlay (CarPlay support to be verified).
-- Real-time availability (DATEX II status feeds if/when published, operators' APIs).
-- Routing-aware detours instead of straight lines.
-- Repairs for stale data, diagnostics, brand assets, HACS default-repository submission.
 
 ## Translations
 

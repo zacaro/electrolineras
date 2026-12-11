@@ -11,7 +11,7 @@ oficiales del **RIPREE** (Registro de Instalaciones de Puntos de Recarga Eléctr
 **Open Charge Map**. Los mejores resultados aparecen como destinos navegables en la app de Home Assistant para
 **Android Auto**, con el precio del kWh.
 
-> Estado: `0.1.0`, primera versión funcional. Qué aporta cada fuente: [docs/data-sources.es.md](docs/data-sources.es.md).
+> Estado: `0.1.0`, primera versión funcional ([cambios](CHANGELOG.md)). Qué aporta cada fuente: [docs/data-sources.es.md](docs/data-sources.es.md).
 
 ## Cómo funciona
 
@@ -117,22 +117,6 @@ data:
   connectors: [ccs2]
 response_variable: estaciones
 ```
-
-## Desarrollo
-
-El entorno de pruebas de HA necesita un sistema POSIX. En Windows usa WSL:
-
-```bash
-scripts/wsl_setup.sh   # una vez: crea ~/ripree-venv con Python 3.14 + pytest-homeassistant-custom-component
-scripts/wsl_test.sh    # ejecuta los tests
-```
-
-## Hoja de ruta
-
-- Validar la presentación en Android Auto (DHU) y CarPlay (por confirmar que CarPlay lo soporte).
-- Disponibilidad en tiempo real (feeds DATEX II de estado si se publican, APIs de operadores).
-- Desvíos reales con un servicio de rutas en lugar de líneas rectas.
-- Reparaciones por datos obsoletos, diagnósticos, imágenes de marca y publicación en el repositorio por defecto de HACS.
 
 ## Traducciones
 

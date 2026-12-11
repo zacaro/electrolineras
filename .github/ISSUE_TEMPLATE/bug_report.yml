@@ -1,0 +1,34 @@
+name: Informar de un error
+description: Algo no funciona como se espera
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Versión de la integración
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Versión de Home Assistant
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué ocurre y qué esperabas
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuración de la búsqueda
+      description: Radio, conectores, filtros activados, si usas clave de Open Charge Map y precios por operador (sin pegar tu clave).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Registros
+      description: Líneas de `Ajustes → Sistema → Registros` que mencionen `ripree`.
+      render: text
