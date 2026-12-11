@@ -113,6 +113,17 @@ Com `origin` e `destination` o trajeto de referência é o troço direto entre a
 itinerário, indique-o em `route` com os pontos que quiser.
 
 
+## Avisos e diagnósticos
+
+- **Chave do Open Charge Map rejeitada:** o Home Assistant abre um fluxo de reautenticação para introduzir uma chave nova.
+  Entretanto a pesquisa continua com os dados do RIPREE e não volta a tentar com a chave errada.
+- **Registo desatualizado:** se o registo RIPREE não for atualizado há mais de 3 dias, aparece um aviso em
+  *Definições → Sistema → Reparações*. É descarregado a cada 24 h e o aviso desaparece quando volta a atualizar.
+- **Origem sem localização:** se a entidade de origem de uma pesquisa não tiver coordenadas durante cerca de 45 minutos,
+  também aparece um aviso com o seu nome.
+- **Diagnósticos:** na página da integração, *Descarregar diagnósticos* inclui o estado do registo, os critérios e os
+  resultados de cada pesquisa. A chave do OCM e a localização da origem são ocultadas.
+
 ## Traduções
 
 Espanhol, inglês e português.

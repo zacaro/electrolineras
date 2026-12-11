@@ -4,6 +4,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 La versión de referencia es la de `custom_components/ripree/manifest.json`; cada versión `X.Y.Z` se publica con la
 etiqueta `vX.Y.Z`.
 
+## [Sin publicar]
+
+### Añadido
+- Reautenticación: si Open Charge Map rechaza la clave, HA pide una nueva; la búsqueda sigue con los datos de RIPREE y
+  no reintenta con la clave rechazada.
+- Avisos en Reparaciones: registro RIPREE sin actualizar durante más de 3 días y origen de una búsqueda sin ubicación.
+- Diagnósticos descargables, con la clave de OCM y la ubicación del origen ocultas.
+
 ## [0.1.0] - 2026-12-11
 
 Primera versión.

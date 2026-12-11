@@ -111,6 +111,17 @@ With `origin` and `destination` the reference path is the direct segment between
 straight line: a reference to compare and rank stations, while your navigation app takes care of the exact road. If you
 know the itinerary, pass it in `route` with as many points as you like.
 
+## Notices and diagnostics
+
+- **Open Charge Map key rejected:** Home Assistant opens a reauthentication flow to enter a new key. Meanwhile the search
+  keeps running on RIPREE data and does not retry with the bad key.
+- **Out-of-date registry:** if the RIPREE registry has not been refreshed for more than 3 days, a notice appears under
+  *Settings → System → Repairs*. It is downloaded every 24 h and the notice clears itself when it updates again.
+- **Origin without a location:** if a search's origin entity has no coordinates for about 45 minutes, a notice with its
+  name appears too.
+- **Diagnostics:** on the integration page, *Download diagnostics* includes the registry status and each search's criteria
+  and results. The OCM key and the origin's location are redacted.
+
 ## Translations
 
 Spanish, English and Portuguese.

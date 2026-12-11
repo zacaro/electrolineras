@@ -126,6 +126,17 @@ data:
 response_variable: estaciones
 ```
 
+## Avisos y diagnósticos
+
+- **Clave de Open Charge Map rechazada:** Home Assistant abre un flujo de reautenticación para introducir una clave nueva.
+  Mientras tanto la búsqueda sigue con los datos de RIPREE y no se reintenta con la clave mala.
+- **Registro desactualizado:** si el registro RIPREE lleva más de 3 días sin actualizarse, aparece un aviso en
+  *Ajustes → Sistema → Reparaciones*. Se descarga cada 24 h y se borra solo cuando vuelve a actualizarse.
+- **Origen sin ubicación:** si la entidad de origen de una búsqueda no tiene coordenadas durante unos 45 minutos, también
+  aparece un aviso con su nombre.
+- **Diagnósticos:** en la página de la integración, *Descargar diagnósticos* incluye el estado del registro, los criterios y
+  los resultados de cada búsqueda. La clave de OCM y la ubicación del origen se ocultan.
+
 ## Traducciones
 
 Español, inglés y portugués.
