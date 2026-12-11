@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 import aiohttp
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -38,10 +39,14 @@ from .const import (
     DEFAULT_MAX_RESULTS,
     DEFAULT_RADIUS_KM,
     DOMAIN,
+    ISSUE_ORIGIN_PREFIX,
+    ISSUE_REGISTRY_STALE,
     LIVE_REFRESH,
     MAX_RESULTS_LIMIT,
     MIN_MOVE_KM,
+    ORIGIN_FAILURES_BEFORE_ISSUE,
     REGISTRY_REFRESH,
+    REGISTRY_STALE_AFTER,
     SEARCH_REFRESH,
 )
 from .geo import Point, haversine_km
@@ -99,6 +104,28 @@ class RegistryCoordinator(DataUpdateCoordinator[StationIndex]):
         self.updated_at: datetime | None = None
 
     async def _async_update_data(self) -> StationIndex:
+        index = await self._async_load()
+        self._update_stale_issue()
+        return index
+
+    @callback
+    def _update_stale_issue(self) -> None:
+        """Raise a repair issue when the registry has not been refreshed for days."""
+        age = dt_util.utcnow() - self.updated_at if self.updated_at else None
+        if age is not None and age > REGISTRY_STALE_AFTER:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                ISSUE_REGISTRY_STALE,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key=ISSUE_REGISTRY_STALE,
+                translation_placeholders={"days": str(age.days)},
+            )
+        else:
+            ir.async_delete_issue(self.hass, DOMAIN, ISSUE_REGISTRY_STALE)
+
+    async def _async_load(self) -> StationIndex:
         cached = None
         if self.data is None:
             cached = await self.hass.async_add_executor_job(_load_cache, self._cache_path)
@@ -200,6 +227,8 @@ class SearchCoordinator(DataUpdateCoordinator[SearchData]):
         self._live_time: datetime | None = None
         self._live_status = "disabled" if ocm is None else "ok"
         self._last_origin: Point | None = None
+        self._ocm_auth_failed = False
+        self._origin_failures = 0
 
     @callback
     def async_start_tracking(self) -> callback:
@@ -225,7 +254,7 @@ class SearchCoordinator(DataUpdateCoordinator[SearchData]):
             return None
 
     async def _async_refresh_live(self, origin: Point) -> None:
-        if self._ocm is None:
+        if self._ocm is None or self._ocm_auth_failed:
             return
         now = dt_util.utcnow()
         fresh = (
@@ -241,9 +270,13 @@ class SearchCoordinator(DataUpdateCoordinator[SearchData]):
                 origin[0], origin[1], self.criteria.radius_km
             )
         except OcmAuthError:
+            # Keep serving registry-only results and ask the user for a new key. The reload that
+            # follows a successful reauth creates fresh coordinators, so no retries until then.
             _LOGGER.error("Open Charge Map rejected the API key; live data disabled")
             self._live_status = "error"
             self._live = []
+            self._ocm_auth_failed = True
+            self.config_entry.async_start_reauth(self.hass)
         except OcmError as err:
             _LOGGER.warning("Open Charge Map unavailable: %s", err)
             self._live_status = "error"
@@ -252,9 +285,36 @@ class SearchCoordinator(DataUpdateCoordinator[SearchData]):
             self._live_center = origin
             self._live_time = now
 
+    @property
+    def _issue_id(self) -> str:
+        return f"{ISSUE_ORIGIN_PREFIX}{self.subentry.subentry_id}"
+
+    @callback
+    def _track_origin(self, available: bool) -> None:
+        """Raise a repair issue when the origin entity stays unusable for a while."""
+        if available:
+            self._origin_failures = 0
+            ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
+            return
+        self._origin_failures += 1
+        if self._origin_failures >= ORIGIN_FAILURES_BEFORE_ISSUE:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                self._issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="origin_unavailable",
+                translation_placeholders={
+                    "name": self.subentry.title,
+                    "entity": self.origin_entity,
+                },
+            )
+
     async def _async_update_data(self) -> SearchData:
         origin = self._origin()
         now = dt_util.now()
+        self._track_origin(origin is not None)
         if origin is None:
             return SearchData([], None, self._live_status, now)
         await self._async_refresh_live(origin)

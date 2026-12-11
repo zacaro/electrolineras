@@ -1,6 +1,13 @@
 {
   "config": {
     "step": {
+      "reauth_confirm": {
+        "title": "Open Charge Map API key rejected",
+        "description": "Open Charge Map rejected the API key, so live status and tariffs are off (results from the RIPREE registry keep working). Enter a valid key, or remove it in the integration options to run without Open Charge Map.",
+        "data": {
+          "ocm_api_key": "Open Charge Map API key"
+        }
+      },
       "user": {
         "title": "RIPREE EV charging",
         "description": "The RIPREE registry (MITERD) needs no credentials. An optional free Open Charge Map API key adds status and tariff data. Operator prices (one `operator = €/kWh` per line, e.g. `Iberdrola = 0.45`) override any other price.",
@@ -15,7 +22,8 @@
       "cannot_connect": "Could not reach Open Charge Map"
     },
     "abort": {
-      "already_configured": "RIPREE is already configured"
+      "already_configured": "RIPREE is already configured",
+      "reauth_successful": "API key updated"
     }
   },
   "options": {
@@ -86,6 +94,16 @@
       "abort": {
         "reconfigure_successful": "Search updated"
       }
+    }
+  },
+  "issues": {
+    "registry_stale": {
+      "title": "RIPREE registry is out of date",
+      "description": "The RIPREE registry has not been refreshed for {days} days, so results may be outdated. Home Assistant retries daily; check that it can reach nap.dgt.es."
+    },
+    "origin_unavailable": {
+      "title": "Search origin unavailable",
+      "description": "The search \"{name}\" cannot find a location for `{entity}`. Check that the entity exists and has latitude and longitude attributes, or edit the search."
     }
   },
   "entity": {

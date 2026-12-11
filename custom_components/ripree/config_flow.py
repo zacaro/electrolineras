@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
@@ -119,6 +120,38 @@ class RipreeConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(_settings_schema({}), user_input),
+            errors=errors,
+        )
+
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
+        """Start reauthentication when Open Charge Map rejects the API key."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for a new Open Charge Map API key."""
+        errors: dict[str, str] = {}
+        entry = self._get_reauth_entry()
+        if user_input is not None:
+            key = user_input[CONF_OCM_API_KEY].strip()
+            if error := await _validate_key(self.hass, key):
+                errors["base"] = error
+            else:
+                # The options flow stores the key in options, which take precedence over data
+                options = (
+                    {**entry.options, CONF_OCM_API_KEY: key}
+                    if CONF_OCM_API_KEY in entry.options
+                    else entry.options
+                )
+                return self.async_update_and_abort(
+                    entry, data={**entry.data, CONF_OCM_API_KEY: key}, options=options
+                )
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_OCM_API_KEY): TextSelector(TextSelectorConfig(type="password"))}
+            ),
             errors=errors,
         )
 

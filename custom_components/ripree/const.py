@@ -28,6 +28,11 @@ DEFAULT_MAX_RESULTS = 5
 MAX_RESULTS_LIMIT = 9  # a single digit keeps alphabetical order equal to rank order in car UIs
 
 REGISTRY_REFRESH = timedelta(hours=24)
+REGISTRY_STALE_AFTER = timedelta(days=3)
+ORIGIN_FAILURES_BEFORE_ISSUE = 3  # consecutive refreshes (~45 min) without a usable origin
+
+ISSUE_REGISTRY_STALE = "registry_stale"
+ISSUE_ORIGIN_PREFIX = "origin_unavailable_"
 SEARCH_REFRESH = timedelta(minutes=15)
 LIVE_REFRESH = timedelta(minutes=15)
 MIN_MOVE_KM = 0.3

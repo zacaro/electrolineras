@@ -1,6 +1,13 @@
 {
   "config": {
     "step": {
+      "reauth_confirm": {
+        "title": "Clave API de Open Charge Map rechazada",
+        "description": "Open Charge Map ha rechazado la clave API, así que el estado y las tarifas en vivo están desactivados (los resultados del registro RIPREE siguen funcionando). Introduce una clave válida, o quítala en las opciones de la integración para funcionar sin Open Charge Map.",
+        "data": {
+          "ocm_api_key": "Clave API de Open Charge Map"
+        }
+      },
       "user": {
         "title": "Recarga de VE RIPREE",
         "description": "El registro RIPREE (MITERD) no necesita credenciales. Una clave gratuita de Open Charge Map es opcional y añade estado y tarifas. Los precios por operador (uno por línea, `operador = €/kWh`, p. ej. `Iberdrola = 0.45`) tienen prioridad sobre cualquier otro precio.",
@@ -15,7 +22,8 @@
       "cannot_connect": "No se pudo conectar con Open Charge Map"
     },
     "abort": {
-      "already_configured": "RIPREE ya está configurado"
+      "already_configured": "RIPREE ya está configurado",
+      "reauth_successful": "Clave API actualizada"
     }
   },
   "options": {
@@ -86,6 +94,16 @@
       "abort": {
         "reconfigure_successful": "Búsqueda actualizada"
       }
+    }
+  },
+  "issues": {
+    "registry_stale": {
+      "title": "El registro RIPREE está desactualizado",
+      "description": "El registro RIPREE no se actualiza desde hace {days} días, así que los resultados pueden estar desfasados. Home Assistant reintenta cada día; comprueba que puede llegar a nap.dgt.es."
+    },
+    "origin_unavailable": {
+      "title": "Origen de la búsqueda no disponible",
+      "description": "La búsqueda «{name}» no encuentra una ubicación para `{entity}`. Comprueba que la entidad existe y tiene atributos de latitud y longitud, o edita la búsqueda."
     }
   },
   "entity": {

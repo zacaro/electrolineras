@@ -12,13 +12,21 @@ from homeassistant.core import (
     ServiceCall,
     ServiceResponse,
     SupportsResponse,
+    callback,
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 
 from .attributes import result_attributes
-from .const import CONF_OCM_API_KEY, CONF_OPERATOR_PRICES, DOMAIN
+from .const import (
+    CONF_OCM_API_KEY,
+    CONF_OPERATOR_PRICES,
+    DOMAIN,
+    ISSUE_ORIGIN_PREFIX,
+    ISSUE_REGISTRY_STALE,
+)
 from .coordinator import (
     RegistryCoordinator,
     SearchCoordinator,
@@ -76,10 +84,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: RipreeConfigEntry) -> bo
         entry.async_on_unload(coordinator.async_start_tracking())
         data.searches[subentry_id] = coordinator
 
+    _async_cleanup_origin_issues(hass, set(entry.subentries))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     _async_register_services(hass)
     return True
+
+
+@callback
+def _async_cleanup_origin_issues(hass: HomeAssistant, keep_subentries: set[str]) -> None:
+    """Delete origin repair issues of searches that no longer exist."""
+    registry = ir.async_get(hass)
+    keep = {f"{ISSUE_ORIGIN_PREFIX}{subentry_id}" for subentry_id in keep_subentries}
+    for domain, issue_id in list(registry.issues):
+        if domain == DOMAIN and issue_id.startswith(ISSUE_ORIGIN_PREFIX) and issue_id not in keep:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Remove the repair issues when the integration is deleted."""
+    ir.async_delete_issue(hass, DOMAIN, ISSUE_REGISTRY_STALE)
+    _async_cleanup_origin_issues(hass, set())
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: RipreeConfigEntry) -> bool:
