@@ -123,7 +123,7 @@
   "services": {
     "find_along_route": {
       "name": "Buscar estaciones en una ruta",
-      "description": "Devuelve las electrolineras dentro de un desvío máximo de una ruta (una polilínea, o una línea recta entre origen y destino).",
+      "description": "Encuentra electrolineras cerca de una ruta dada como lista de puntos, o como origen y destino (el tramo directo entre ambos). Los desvíos se miden en línea recta; tu navegador calcula el camino real.",
       "fields": {
         "origin": {"name": "Origen", "description": "Entidad con ubicación. Se usa junto con destino."},
         "destination": {"name": "Destino", "description": "Entidad con ubicación. Se usa junto con origen."},

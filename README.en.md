@@ -98,10 +98,18 @@ The `geo_location` markers appear automatically on HA's **Map** panel. For your 
 The Home Assistant app lists `sensor` entities with a location in its navigation screen. Add the best-station sensors
 as *Android Auto favorites* in the app and they will be offered as destinations.
 
+The integration gives you the reference to decide with: rank, icon, price and **straight-line** distance from your
+origin. The real route and distance are calculated by your navigation app (Waze, Google Maps…) when you pick the station.
+
 ### Service `ripree.find_along_route`
 
-Returns stations within a maximum detour of a route (a list of points, or a straight line between `origin` and
-`destination`). Supports the same filters and returns `{results: [...]}` with `detour_km` and `route_position_km`.
+Finds stations near your trip. Give it the route as a list of points (`route`) or as `origin` and `destination`, and it
+returns the stations within a maximum detour (`max_detour_km`). It supports the same filters and returns
+`{results: [...]}` with `detour_km` and `route_position_km`.
+
+With `origin` and `destination` the reference path is the direct segment between them, and detours are measured in a
+straight line: a reference to compare and rank stations, while your navigation app takes care of the exact road. If you
+know the itinerary, pass it in `route` with as many points as you like.
 
 ## Translations
 

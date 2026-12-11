@@ -99,10 +99,18 @@ Os marcadores `geo_location` aparecem automaticamente no painel **Mapa** do HA. 
 A aplicação Home Assistant lista no seu ecrã de navegação as entidades `sensor` com localização. Adicione os sensores
 de melhor posto como *favoritos do Android Auto* na aplicação e serão oferecidos como destino.
 
+A integração dá-lhe a referência para decidir: posição, ícone, preço e distância **em linha reta** desde a sua origem.
+O percurso e a distância reais são calculados pela sua aplicação de navegação (Waze, Google Maps…) quando escolhe o posto.
+
 ### Serviço `ripree.find_along_route`
 
-Devolve os postos dentro de um desvio máximo de um percurso (lista de pontos ou linha reta entre `origin` e
-`destination`). Aceita os mesmos filtros e devolve `{results: [...]}` com `detour_km` e `route_position_km`.
+Encontra postos perto do seu trajeto. Indica-se o percurso como uma lista de pontos (`route`) ou como `origin` e
+`destination`, e devolve os postos que ficam dentro de um desvio máximo (`max_detour_km`). Aceita os mesmos filtros e
+devolve `{results: [...]}` com `detour_km` e `route_position_km`.
+
+Com `origin` e `destination` o trajeto de referência é o troço direto entre ambos, e os desvios medem-se em linha reta:
+é uma referência para comparar e ordenar postos, e a aplicação de navegação trata do caminho exato. Se conhece o
+itinerário, indique-o em `route` com os pontos que quiser.
 
 
 ## Traduções

@@ -123,7 +123,7 @@
   "services": {
     "find_along_route": {
       "name": "Procurar postos num percurso",
-      "description": "Devolve os postos de carregamento dentro de um desvio máximo de um percurso (uma polilinha, ou uma linha reta entre origem e destino).",
+      "description": "Encontra postos de carregamento perto de um percurso indicado como lista de pontos, ou como origem e destino (o troço direto entre ambos). Os desvios medem-se em linha reta; a sua aplicação de navegação calcula o caminho real.",
       "fields": {
         "origin": {"name": "Origem", "description": "Entidade com localização. Usada em conjunto com o destino."},
         "destination": {"name": "Destino", "description": "Entidade com localização. Usada em conjunto com a origem."},

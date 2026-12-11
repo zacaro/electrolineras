@@ -123,7 +123,7 @@
   "services": {
     "find_along_route": {
       "name": "Find stations along a route",
-      "description": "Returns charging stations within a maximum detour of a route (a polyline, or a straight line between origin and destination).",
+      "description": "Finds charging stations near a route given as a list of points, or as origin and destination (the direct segment between them). Detours are measured in a straight line; your navigation app calculates the real road.",
       "fields": {
         "origin": {"name": "Origin", "description": "Entity with a location. Used with destination."},
         "destination": {"name": "Destination", "description": "Entity with a location. Used with origin."},

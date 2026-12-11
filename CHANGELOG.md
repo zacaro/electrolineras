@@ -22,11 +22,13 @@ Primera versión.
 - Nombres pensados para el coche: `posición - nombre de la estación`, icono según la potencia (menos de 22, 22-50, 50 o más kW)
   y precio como estado.
 - Enlaces `maps_url` y `ocm_url` en los atributos.
-- Servicio `ripree.find_along_route` (ruta como polilínea o línea recta origen-destino).
+- Servicio `ripree.find_along_route` (ruta como lista de puntos, o tramo directo entre origen y destino).
 - Traducciones en español, inglés y portugués; documentación en los tres idiomas.
 - Integración continua: tests, Hassfest y validación de HACS.
 
-### Limitaciones conocidas
-- RIPREE no incluye precio ni disponibilidad en tiempo real; Open Charge Map solo aporta estado general y tarifa en texto.
-- Las rutas son líneas rectas, sin servicio de rutas.
-- Comportamiento en CarPlay sin verificar.
+### Notas
+- Las distancias y los desvíos son en línea recta: una referencia para comparar y ordenar estaciones. La ruta y la
+  distancia reales las calcula el navegador (Waze, Google Maps…) al elegir la estación.
+- RIPREE es un registro y no publica precios ni disponibilidad en tiempo real; esos datos salen de Open Charge Map y de
+  los precios por operador que configura el usuario.
+- Comportamiento en CarPlay pendiente de verificar.
